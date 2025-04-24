@@ -1,3 +1,5 @@
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -96,9 +98,12 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         if (dotMap[row][col] == 1) {
             dotMap[row][col] = 0;
             score += 10;
+            playSound(new File("pacman_chomp.wav")); //sound to be implemented when hitting the pellets
+
         } else if (dotMap[row][col] == 2) {
             dotMap[row][col] = 0;
             score += 50;
+            playSound(new File("pacman_chomp.wav")); //sound to be implemented when hitting the big pellets
             scaredMode = true;
             scaredTimer = 500;
         }
@@ -158,6 +163,20 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     public void keyReleased(KeyEvent e) {}
     public void keyTyped(KeyEvent e) {}
+
+    //method to play sound
+    private void playSound(File soundFile) {
+        new Thread(() -> {
+            try {
+                Clip clip = AudioSystem.getClip();
+                clip.open(AudioSystem.getAudioInputStream(soundFile));
+                clip.start();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
 
     public static void main(String[] args) {
         JFrame frame = new JFrame("PacMan Game");

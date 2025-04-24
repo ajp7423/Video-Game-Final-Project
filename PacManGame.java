@@ -98,9 +98,12 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         if (dotMap[row][col] == 1) {
             dotMap[row][col] = 0;
             score += 10;
+            playSound(new File("")); //sound to be implemented when hitting the pellets
+
         } else if (dotMap[row][col] == 2) {
             dotMap[row][col] = 0;
             score += 50;
+            playSound(new File("")); //sound to be implemented when hitting the big pellets
             scaredMode = true;
             scaredTimer = 500;
         }

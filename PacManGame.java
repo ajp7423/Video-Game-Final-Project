@@ -38,12 +38,12 @@ class Ghost {
             x = newX;
             y = newY;
         } else {
-            dir = (int)(Math.random() * 4); // change direction randomly if hit wall
+            dir = (int)(Math.random() * 4);
         }
     }
 
     public void draw(Graphics g, boolean scared) {
-        int frame = scared ? 1 : 0; // left = normal, right = scared
+        int frame = scared ? 1 : 0;
         g.drawImage(sprite.getSubimage(frame * 16, 0, 16, 16), x, y, null);
     }
 }
@@ -85,7 +85,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     void loadResources() {
         try {
-            pacmanSprite = ImageIO.read(new File("PacMan.png")); // Sprite order: L, R, U, D
+            pacmanSprite = ImageIO.read(new File("PacMan.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -98,7 +98,6 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             maze[i][0] = 1;
             maze[i][22] = 1;
         }
-
         for (int i = 5; i < 18; i++) {
             maze[11][i] = 1;
         }
@@ -112,7 +111,6 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 }
             }
         }
-
         dotMap[1][1] = 2;
         dotMap[1][21] = 2;
         dotMap[21][1] = 2;
@@ -168,28 +166,26 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         inky.move(maze);
         clyde.move(maze);
 
-        // COLLISION DETECTION
+        // Check collisions
         checkCollision(blinky);
         checkCollision(pinky);
         checkCollision(inky);
         checkCollision(clyde);
     }
 
-    // New method to check collision
     void checkCollision(Ghost ghost) {
         Rectangle pacmanRect = new Rectangle(pacmanX, pacmanY, 16, 16);
-        Rectangle ghostRect = new Rectangle(ghost.x, ghost.y, 16, 16);
+        Rectangle ghostRect  = new Rectangle(ghost.x, ghost.y, 16, 16);
 
         if (pacmanRect.intersects(ghostRect)) {
             if (scaredMode) {
                 ghost.x = 180;
-                ghost.y = 180; // Respawn ghost (simple behavior for now)
+                ghost.y = 180;
                 score += 200;
-                playSound(new File("pacman_eatghost.wav")); // You can choose a sound for eating ghost
+                playSound(new File("pacman_eatghost.wav"));
             } else {
-                playSound(new File("pacman_death.wav"));
-                // Reset game or reduce lives here
-                JOptionPane.showMessageDialog(this, "Game Over!");
+                playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
+                JOptionPane.showMessageDialog(this, "Game Over!\nScore: " + score);
                 System.exit(0);
             }
         }
@@ -223,20 +219,23 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             }
         }
 
-        // Draw PacMan
         int frame = 0;
-        if (pacmanDir == 0) frame = 1;       // Left
-        else if (pacmanDir == 2) frame = 3;  // Right
-        else if (pacmanDir == 4) frame = 5;  // Up
-        else if (pacmanDir == 6) frame = 7;  // Down
+        if (pacmanDir == 0) frame = 1;
+        else if (pacmanDir == 2) frame = 3;
+        else if (pacmanDir == 4) frame = 5;
+        else if (pacmanDir == 6) frame = 7;
 
         g.drawImage(pacmanSprite.getSubimage(frame * 16, 0, 16, 16), pacmanX, pacmanY, null);
 
-        // Draw ghosts
         blinky.draw(g, scaredMode);
         pinky.draw(g, scaredMode);
         inky.draw(g, scaredMode);
         clyde.draw(g, scaredMode);
+
+        // Draw score
+        g.setColor(Color.YELLOW);
+        g.setFont(new Font("Arial", Font.BOLD, 16));
+        g.drawString("Score: " + score, 10, 20);
     }
 
     @Override
@@ -257,6 +256,25 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 Clip clip = AudioSystem.getClip();
                 clip.open(AudioSystem.getAudioInputStream(soundFile));
                 clip.start();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void playDeathSounds(File firstSound, File secondSound) {
+        new Thread(() -> {
+            try {
+                Clip clip1 = AudioSystem.getClip();
+                clip1.open(AudioSystem.getAudioInputStream(firstSound));
+                clip1.start();
+                Thread.sleep(clip1.getMicrosecondLength() / 1000);
+
+                Clip clip2 = AudioSystem.getClip();
+                clip2.open(AudioSystem.getAudioInputStream(secondSound));
+                clip2.start();
+                Thread.sleep(clip2.getMicrosecondLength() / 1000);
+
             } catch (Exception e) {
                 e.printStackTrace();
             }

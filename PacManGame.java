@@ -200,6 +200,12 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 if (maze[row][col] == 1) {
                     g.setColor(Color.BLUE);
                     g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+
+                    // setting score and level bar
+                    g.setColor(Color.YELLOW);
+                    g.setFont(new Font("Arial", Font.BOLD, 14));
+                    g.drawString("Score: " + score, 10, 15);
+                    g.drawString("Level: 1", getWidth() - 80, 15);
                 }
             }
         }
@@ -231,11 +237,6 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         pinky.draw(g, scaredMode);
         inky.draw(g, scaredMode);
         clyde.draw(g, scaredMode);
-
-        // Draw score
-        g.setColor(Color.YELLOW);
-        g.setFont(new Font("Arial", Font.BOLD, 16));
-        g.drawString("Score: " + score, 10, 20);
     }
 
     @Override

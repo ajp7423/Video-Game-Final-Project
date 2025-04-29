@@ -153,9 +153,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             maze[i][0] = 1;
             maze[i][22] = 1;
         }
-        for (int i = 5; i < 18; i++) {
-            maze[11][i] = 1;
-        }
     }
 
     // Place money stacks and money bags
@@ -329,18 +326,17 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
         }
 
-        // Draw dots and power pellets
+        // Drawing money stacks and money bags
         for (int row = 0; row < dotMap.length; row++) {
             for (int col = 0; col < dotMap[0].length; col++) {
                 int x = col * tileSize;
                 int y = row * tileSize;
 
                 if (dotMap[row][col] == 1) {
-                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null); // Adjust positioning/size if needed
+                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null);
                 }
-                else if (dotMap[row][col] == 2) {
-                    g.setColor(Color.WHITE);
-                    g.fillOval(x + 4, y + 4, 12, 12);
+                else if (dotMap[row][col] == 2 && moneyBagImage != null) {
+                    g.drawImage(moneyBagImage, x + 2, y + 2, 30, 30, null);
                 }
             }
         }

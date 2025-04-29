@@ -1,3 +1,12 @@
+/** Project: Team Project
+ * Purpose Details: Paceman Game
+ * Course: IST 242
+ * Author: Timothy Phan, Aidan Pustay, Rushita Patel, Shaan Patel, and Krish Patel
+ * Date Developed: 04/24/2025
+ * Last Date Changed: 04/29/2025
+ * Rev: 1
+ */
+
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.swing.*;

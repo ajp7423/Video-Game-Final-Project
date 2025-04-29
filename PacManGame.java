@@ -133,7 +133,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     // Load Pac-Man sprite
     void loadResources() {
         try {
-            pacmanSprite = ImageIO.read(new File("PacMan.png"));
+            pacmanSprite = ImageIO.read(new File("joe.png"));
             moneySprite = ImageIO.read(new File("moneystack.png"));
             backgroundImage = ImageIO.read(new File("citybackground.png"));
         } catch (IOException e) {
@@ -322,7 +322,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         else if (pacmanDir == 2) frame = 3;
         else if (pacmanDir == 4) frame = 5;
         else if (pacmanDir == 6) frame = 7;
-        g.drawImage(pacmanSprite.getSubimage(frame * 16, 0, 16, 16), pacmanX, pacmanY, null);
+        g.drawImage(pacmanSprite, pacmanX, pacmanY, null);
 
         // Draw ghosts
         blinky.draw(g, scaredMode);

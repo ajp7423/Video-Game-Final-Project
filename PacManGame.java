@@ -253,7 +253,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 lives--;
                 if (lives <= 0) {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
-                    JOptionPane.showMessageDialog(this, "Game Over!\nScore: " + score);
+                    JOptionPane.showMessageDialog(this, "Game Over!\nMoney: $" + score);
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
@@ -327,7 +327,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         // Draw HUD
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Arial", Font.BOLD, 14));
-        g.drawString("Score: " + score, 10, 15);
+        g.drawString("Money: $" + score, 10, 15);
 
         String levelText = "Level: " + level;
         int levelTextWidth = g.getFontMetrics().stringWidth(levelText);

@@ -231,11 +231,11 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         if (dotMap[row][col] == 1) {
             dotMap[row][col] = 0;
             score += 10;
-            playSound(new File("pacman_chomp.wav"));
+            playSound(new File("ding.wav"));
         } else if (dotMap[row][col] == 2) {
             dotMap[row][col] = 0;
             score += 50;
-            playSound(new File("pacman_chomp.wav"));
+            playSound(new File("moneybagsound.wav"));
             scaredMode = true;
             scaredTimer = 500;
         }
@@ -243,7 +243,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         //alerts you that the scared mode is running out
         if (scaredMode) {
             scaredTimer--;
-            if (scaredTimer == 200) {
+            if (scaredTimer == 50) {
                 playSound(new File("tiktok2.wav"));
             }
             if (scaredTimer <= 0) {
@@ -285,8 +285,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
-                    pacmanX = 20;
-                    pacmanY = 20;
+                    pacmanX = 15;
+                    pacmanY = 200;
                 }
             }
         }

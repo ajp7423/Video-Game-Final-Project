@@ -16,6 +16,7 @@ import java.awt.image.*;
 import java.io.*;
 import javax.imageio.*;
 
+
 // Class representing a Ghost in the game
 class Ghost {
     BufferedImage sprite;
@@ -87,6 +88,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     Timer timer;
     BufferedImage pacmanSprite;
+    BufferedImage moneySprite;
     int pacmanX = 20, pacmanY = 20;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
     int tileSize = 20;
@@ -131,6 +133,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     void loadResources() {
         try {
             pacmanSprite = ImageIO.read(new File("PacMan.png"));
+            moneySprite = ImageIO.read(new File("moneystack.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -298,9 +301,9 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 int y = row * tileSize;
 
                 if (dotMap[row][col] == 1) {
-                    g.setColor(Color.WHITE);
-                    g.fillOval(x + 8, y + 8, 4, 4);
-                } else if (dotMap[row][col] == 2) {
+                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null); // Adjust positioning/size if needed
+                }
+                else if (dotMap[row][col] == 2) {
                     g.setColor(Color.WHITE);
                     g.fillOval(x + 4, y + 4, 12, 12);
                 }

@@ -154,20 +154,28 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }
     }
 
-    // Place dots and power pellets
+    // Place money and power pellets
     void initDots() {
         for (int row = 0; row < 23; row++) {
             for (int col = 0; col < 23; col++) {
-                if (maze[row][col] == 0) {
-                    dotMap[row][col] = 1;
-                }
+                dotMap[row][col] = 0; // Clear all first
             }
         }
-        // Power pellets
+        dotMap[5][5] = 1;
+        dotMap[5][7] = 1;
+        dotMap[5][9] = 1;
+        dotMap[5][11] = 1;
+        dotMap[5][13] = 1;
+        dotMap[5][15] = 1;
+        dotMap[5][17] = 1;
+        dotMap[5][19] = 1;
+        dotMap[5][21] = 1;
+
+
+        // Or place power money (larger ones) using value 2
         dotMap[1][1] = 2;
-        dotMap[1][21] = 2;
-        dotMap[21][1] = 2;
         dotMap[21][21] = 2;
+
     }
 
     @Override

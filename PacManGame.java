@@ -16,12 +16,13 @@ import java.awt.image.*;
 import java.io.*;
 import javax.imageio.*;
 
-// Ghost class
+// Class representing a Ghost in the game
 class Ghost {
     BufferedImage sprite;
     int x, y, dir;
     int tileSize = 20;
 
+    // Constructor loads sprite and initializes position/direction
     public Ghost(String name, String spritePath, int x, int y) {
         this.x = x;
         this.y = y;
@@ -33,32 +34,36 @@ class Ghost {
         }
     }
 
+    // Moves the ghost based on current direction and maze constraints
     public void move(int[][] maze) {
         int speed = 2;
         int nextX = x, nextY = y;
 
-        // Move according to current direction
+        // Calculate intended movement
         if (dir == 0) nextX -= speed;
         else if (dir == 1) nextX += speed;
         else if (dir == 2) nextY -= speed;
         else if (dir == 3) nextY += speed;
 
+        // Check maze collision
         int row = (nextY + tileSize / 2) / tileSize;
         int col = (nextX + tileSize / 2) / tileSize;
 
+        // Move only if not colliding with wall
         if (maze[row][col] == 0) {
             x = nextX;
             y = nextY;
         } else {
+            // Pick new random direction if blocked
             dir = (int)(Math.random() * 4);
         }
 
-        // At intersection aligned to grid
+        // At grid intersection, potentially change direction
         if (x % tileSize == 0 && y % tileSize == 0) {
             int[] possibleDirs = new int[4];
             int count = 0;
 
-            // Check possible moves
+            // Check all valid directions from current tile
             if (maze[y / tileSize][(x - tileSize) / tileSize] == 0) possibleDirs[count++] = 0; // left
             if (maze[y / tileSize][(x + tileSize) / tileSize] == 0) possibleDirs[count++] = 1; // right
             if (maze[(y - tileSize) / tileSize][x / tileSize] == 0) possibleDirs[count++] = 2; // up
@@ -70,21 +75,23 @@ class Ghost {
         }
     }
 
+    // Draw the ghost, using different frame if scared
     public void draw(Graphics g, boolean scared) {
         int frame = scared ? 1 : 0;
         g.drawImage(sprite.getSubimage(frame * 16, 0, 16, 16), x, y, null);
     }
 }
 
-// Implements a JFrame
+// Main Pac-Man game panel class
 public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     Timer timer;
     BufferedImage pacmanSprite;
-    int pacmanX = 220, pacmanY = 380;
+    int pacmanX = 20, pacmanY = 20;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
     int tileSize = 20;
 
+    // Maze and dot map arrays
     int[][] maze = new int[23][23];
     int[][] dotMap = new int[23][23];
 
@@ -96,8 +103,10 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     boolean inStartMenu = true;
 
+    // Ghosts
     Ghost blinky, pinky, inky, clyde;
 
+    // Constructor initializes game
     public PacManGame() {
         setPreferredSize(new Dimension(460, 460));
         setBackground(Color.BLACK);
@@ -107,6 +116,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         loadMaze();
         initDots();
 
+        // Initialize ghosts
         blinky = new Ghost("Blinky", "red ghost.png", 180, 180);
         pinky  = new Ghost("Pinky",  "pink ghost.png", 200, 180);
         inky   = new Ghost("Inky",   "blue ghost.png", 220, 180);
@@ -116,6 +126,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         timer.start();
     }
 
+    // Load Pac-Man sprite
     void loadResources() {
         try {
             pacmanSprite = ImageIO.read(new File("PacMan.png"));
@@ -124,6 +135,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    // Build simple maze layout
     void loadMaze() {
         for (int i = 0; i < 23; i++) {
             maze[0][i] = 1;
@@ -136,6 +148,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }
     }
 
+    // Place dots and power pellets
     void initDots() {
         for (int row = 0; row < 23; row++) {
             for (int col = 0; col < 23; col++) {
@@ -144,6 +157,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 }
             }
         }
+        // Power pellets
         dotMap[1][1] = 2;
         dotMap[1][21] = 2;
         dotMap[21][1] = 2;
@@ -158,15 +172,18 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         repaint();
     }
 
+    // Game logic and movement update
     void updateGame() {
         int newX = pacmanX;
         int newY = pacmanY;
 
+        // Move based on direction
         if (pacmanDir == 0) newX -= 3;
         else if (pacmanDir == 2) newX += 3;
         else if (pacmanDir == 4) newY -= 3;
         else if (pacmanDir == 6) newY += 3;
 
+        // Check collision with maze
         int row = (newY + tileSize / 2) / tileSize;
         int col = (newX + tileSize / 2) / tileSize;
 
@@ -175,6 +192,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             pacmanY = newY;
         }
 
+        // Eat dot or power pellet
         row = (pacmanY + tileSize / 2) / tileSize;
         col = (pacmanX + tileSize / 2) / tileSize;
 
@@ -195,28 +213,33 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             if (scaredTimer <= 0) scaredMode = false;
         }
 
+        // Move ghosts
         blinky.move(maze);
         pinky.move(maze);
         inky.move(maze);
         clyde.move(maze);
 
+        // Check for collisions
         checkCollision(blinky);
         checkCollision(pinky);
         checkCollision(inky);
         checkCollision(clyde);
     }
 
+    // Handle collision with ghost
     void checkCollision(Ghost ghost) {
         Rectangle pacmanRect = new Rectangle(pacmanX, pacmanY, 16, 16);
         Rectangle ghostRect  = new Rectangle(ghost.x, ghost.y, 16, 16);
 
         if (pacmanRect.intersects(ghostRect)) {
             if (scaredMode) {
+                // Eat ghost
                 ghost.x = 180;
                 ghost.y = 180;
                 score += 200;
                 playSound(new File("pacman_eatghost.wav"));
             } else {
+                // Lose a life
                 lives--;
                 if (lives <= 0) {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
@@ -224,18 +247,20 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
-                    pacmanX = 220;
-                    pacmanY = 380;
+                    pacmanX = 20;
+                    pacmanY = 20;
                 }
             }
         }
     }
 
+    // Draw the game
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
         if (inStartMenu) {
+            // Title screen
             g.setColor(Color.YELLOW);
             g.setFont(new Font("Arial", Font.BOLD, 36));
             String title = "PACMAN";
@@ -249,7 +274,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             return;
         }
 
-        // Maze
+        // Draw maze walls
         for (int row = 0; row < maze.length; row++) {
             for (int col = 0; col < maze[0].length; col++) {
                 if (maze[row][col] == 1) {
@@ -259,7 +284,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             }
         }
 
-        // Dots
+        // Draw dots and power pellets
         for (int row = 0; row < dotMap.length; row++) {
             for (int col = 0; col < dotMap[0].length; col++) {
                 int x = col * tileSize;
@@ -275,7 +300,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             }
         }
 
-        // Pacman
+        // Draw Pac-Man
         int frame = 0;
         if (pacmanDir == 0) frame = 1;
         else if (pacmanDir == 2) frame = 3;
@@ -283,13 +308,13 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         else if (pacmanDir == 6) frame = 7;
         g.drawImage(pacmanSprite.getSubimage(frame * 16, 0, 16, 16), pacmanX, pacmanY, null);
 
-        // Ghosts
+        // Draw ghosts
         blinky.draw(g, scaredMode);
         pinky.draw(g, scaredMode);
         inky.draw(g, scaredMode);
         clyde.draw(g, scaredMode);
 
-        // HUD
+        // Draw HUD
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Arial", Font.BOLD, 14));
         g.drawString("Score: " + score, 10, 15);
@@ -303,6 +328,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         g.drawString(livesText, getWidth() - livesTextWidth - 10, 15);
     }
 
+    // Handle key presses
     @Override
     public void keyPressed(KeyEvent e) {
         if (inStartMenu && e.getKeyCode() == KeyEvent.VK_SPACE) {
@@ -319,6 +345,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     public void keyReleased(KeyEvent e) {}
     public void keyTyped(KeyEvent e) {}
 
+    // Play a short sound in a separate thread
     private void playSound(File soundFile) {
         new Thread(() -> {
             try {
@@ -331,6 +358,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }).start();
     }
 
+    // Play two death sounds sequentially
     private void playDeathSounds(File firstSound, File secondSound) {
         new Thread(() -> {
             try {
@@ -350,6 +378,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }).start();
     }
 
+    // Main method to launch the game window
     public static void main(String[] args) {
         JFrame frame = new JFrame("PacMan Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

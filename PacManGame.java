@@ -16,6 +16,7 @@ import java.awt.image.*;
 import java.io.*;
 import javax.imageio.*;
 
+
 // Class representing a Ghost in the game
 class Ghost {
     BufferedImage sprite;
@@ -87,6 +88,8 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
     Timer timer;
     BufferedImage pacmanSprite;
+    BufferedImage moneySprite;
+    BufferedImage backgroundImage;
     int pacmanX = 20, pacmanY = 20;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
     int tileSize = 20;
@@ -130,7 +133,9 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     // Load Pac-Man sprite
     void loadResources() {
         try {
-            pacmanSprite = ImageIO.read(new File("PacMan.png"));
+            pacmanSprite = ImageIO.read(new File("joe.png"));
+            moneySprite = ImageIO.read(new File("moneystack.png"));
+            backgroundImage = ImageIO.read(new File("citybackground.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -149,20 +154,28 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         }
     }
 
-    // Place dots and power pellets
+    // Place money and power pellets
     void initDots() {
         for (int row = 0; row < 23; row++) {
             for (int col = 0; col < 23; col++) {
-                if (maze[row][col] == 0) {
-                    dotMap[row][col] = 1;
-                }
+                dotMap[row][col] = 0; // Clear all first
             }
         }
-        // Power pellets
+        dotMap[5][5] = 1;
+        dotMap[5][7] = 1;
+        dotMap[5][9] = 1;
+        dotMap[5][11] = 1;
+        dotMap[5][13] = 1;
+        dotMap[5][15] = 1;
+        dotMap[5][17] = 1;
+        dotMap[5][19] = 1;
+        dotMap[5][21] = 1;
+
+
+        // Or place power money (larger ones) using value 2
         dotMap[1][1] = 2;
-        dotMap[1][21] = 2;
-        dotMap[21][1] = 2;
         dotMap[21][21] = 2;
+
     }
 
     @Override
@@ -250,7 +263,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 lives--;
                 if (lives <= 0) {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
-                    JOptionPane.showMessageDialog(this, "Game Over!\nScore: " + score);
+                    JOptionPane.showMessageDialog(this, "Game Over!\nMoney: $" + score);
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
@@ -266,16 +279,20 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
+        if (backgroundImage != null) {
+            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);
+        }
+
         if (inStartMenu) {
             // Title screen
             g.setColor(Color.YELLOW);
             g.setFont(new Font("Arial", Font.BOLD, 36));
-            String title = "PACMAN";
+            String title = "Cops vs. Robbers";
             int titleWidth = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (getWidth() - titleWidth) / 2, getHeight() / 2 - 50);
 
             g.setFont(new Font("Arial", Font.BOLD, 18));
-            String prompt = "Press SPACE to start";
+            String prompt = "Press ENTER to start";
             int promptWidth = g.getFontMetrics().stringWidth(prompt);
             g.drawString(prompt, (getWidth() - promptWidth) / 2, getHeight() / 2);
             return;
@@ -298,9 +315,9 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
                 int y = row * tileSize;
 
                 if (dotMap[row][col] == 1) {
-                    g.setColor(Color.WHITE);
-                    g.fillOval(x + 8, y + 8, 4, 4);
-                } else if (dotMap[row][col] == 2) {
+                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null); // Adjust positioning/size if needed
+                }
+                else if (dotMap[row][col] == 2) {
                     g.setColor(Color.WHITE);
                     g.fillOval(x + 4, y + 4, 12, 12);
                 }
@@ -313,7 +330,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         else if (pacmanDir == 2) frame = 3;
         else if (pacmanDir == 4) frame = 5;
         else if (pacmanDir == 6) frame = 7;
-        g.drawImage(pacmanSprite.getSubimage(frame * 16, 0, 16, 16), pacmanX, pacmanY, null);
+        g.drawImage(pacmanSprite, pacmanX, pacmanY, null);
 
         // Draw ghosts
         blinky.draw(g, scaredMode);
@@ -324,7 +341,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         // Draw HUD
         g.setColor(Color.YELLOW);
         g.setFont(new Font("Arial", Font.BOLD, 14));
-        g.drawString("Score: " + score, 10, 15);
+        g.drawString("Money: $" + score, 10, 15);
 
         String levelText = "Level: " + level;
         int levelTextWidth = g.getFontMetrics().stringWidth(levelText);
@@ -338,7 +355,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     // Handle key presses
     @Override
     public void keyPressed(KeyEvent e) {
-        if (inStartMenu && e.getKeyCode() == KeyEvent.VK_SPACE) {
+        if (inStartMenu && e.getKeyCode() == KeyEvent.VK_ENTER) {
             inStartMenu = false;
         } else {
             int key = e.getKeyCode();

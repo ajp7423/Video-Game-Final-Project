@@ -89,6 +89,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     Timer timer;
     BufferedImage pacmanSprite;
     BufferedImage moneySprite;
+    BufferedImage backgroundImage;
     int pacmanX = 20, pacmanY = 20;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
     int tileSize = 20;
@@ -134,6 +135,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         try {
             pacmanSprite = ImageIO.read(new File("PacMan.png"));
             moneySprite = ImageIO.read(new File("moneystack.png"));
+            backgroundImage = ImageIO.read(new File("citybackground.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -268,6 +270,10 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+
+        if (backgroundImage != null) {
+            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);
+        }
 
         if (inStartMenu) {
             // Title screen

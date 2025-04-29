@@ -124,6 +124,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
 
         timer = new Timer(40, this);
         timer.start();
+        playSound(new File("start.wav"));
     }
 
     // Load Pac-Man sprite
@@ -208,9 +209,15 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
             scaredTimer = 500;
         }
 
+        //alerts you that the scared mode is running out
         if (scaredMode) {
             scaredTimer--;
-            if (scaredTimer <= 0) scaredMode = false;
+            if (scaredTimer == 200) {
+                playSound(new File("tiktok2.wav"));
+            }
+            if (scaredTimer <= 0) {
+                scaredMode = false;
+            }
         }
 
         // Move ghosts

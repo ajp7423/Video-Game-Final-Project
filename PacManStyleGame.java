@@ -84,7 +84,7 @@ class Ghost {
 }
 
 // Main Pac-Man game panel class
-public class PacManGame extends JPanel implements ActionListener, KeyListener {
+public class PacManStyleGame extends JPanel implements ActionListener, KeyListener {
 
     Timer timer;
     BufferedImage pacmanSprite;
@@ -110,7 +110,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
     Ghost blinky, pinky, inky, clyde;
 
     // Constructor initializes game
-    public PacManGame() {
+    public PacManStyleGame() {
         setPreferredSize(new Dimension(460, 460));
         setBackground(Color.BLACK);
         setFocusable(true);
@@ -407,7 +407,7 @@ public class PacManGame extends JPanel implements ActionListener, KeyListener {
         JFrame frame = new JFrame("PacMan Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setResizable(false);
-        frame.add(new PacManGame());
+        frame.add(new PacManStyleGame());
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);

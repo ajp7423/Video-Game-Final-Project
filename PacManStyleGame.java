@@ -90,7 +90,9 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     BufferedImage pacmanSprite;
     BufferedImage moneySprite;
     BufferedImage backgroundImage;
-    int pacmanX = 20, pacmanY = 20;
+    BufferedImage moneyBagImage;
+
+    int pacmanX = 15, pacmanY = 200;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
     int tileSize = 20;
 
@@ -117,7 +119,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         addKeyListener(this);
         loadResources();
         loadMaze();
-        initDots();
+        initMoney();
 
         // Initialize ghosts
         blinky = new Ghost("Blinky", "red ghost.png", 180, 180);
@@ -136,6 +138,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             pacmanSprite = ImageIO.read(new File("joe.png"));
             moneySprite = ImageIO.read(new File("moneystack.png"));
             backgroundImage = ImageIO.read(new File("citybackground.png"));
+            moneyBagImage = ImageIO.read(new File("moneybag.png"));
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -149,35 +153,49 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             maze[i][0] = 1;
             maze[i][22] = 1;
         }
-        for (int i = 5; i < 18; i++) {
-            maze[11][i] = 1;
-        }
     }
 
-    // Place money and power pellets
-    void initDots() {
+    // Place money stacks and money bags
+    void initMoney() {
         for (int row = 0; row < 23; row++) {
             for (int col = 0; col < 23; col++) {
                 dotMap[row][col] = 0; // Clear all first
             }
         }
-        dotMap[5][5] = 1;
-        dotMap[5][7] = 1;
-        dotMap[5][9] = 1;
-        dotMap[5][11] = 1;
-        dotMap[5][13] = 1;
-        dotMap[5][15] = 1;
-        dotMap[5][17] = 1;
-        dotMap[5][19] = 1;
-        dotMap[5][21] = 1;
+        // placing money stacks that don't fit a pattern
+        int[][] specificDots = {
+                {10,13},{10,18},{15,18},{17,18},{19,18},{21,18},
+                {18,9},{18,11},{18,14},{18,16},
+                {19,13},{21,13},
+                {12,9},{12,11},{12,13},{12,15},{12,17},{12,19},{12,21},
+                {13,9},{13,11},{13,13},{13,15},{13,17},{13,19},{13,21},
+                {8,9},{8,11},{8,13},{8,15},{8,17},{8,19},{8,21}
+        };
+        for (int[] pos : specificDots) {
+            dotMap[pos[0]][pos[1]] = 1;
+        }
 
+        // filling rows 4 and 5 on only odd columns with money
+        for (int row = 4; row <= 5; row++) {
+            for (int col = 1; col <= 21; col += 2) {
+                dotMap[row][col] = 1;
+            }
+        }
 
-        // Or place power money (larger ones) using value 2
-        dotMap[1][1] = 2;
-        dotMap[21][21] = 2;
+        // placing money at column 6 and 7 for each row specified
+        int[] rows = {2, 7, 9, 11, 13, 15, 17, 19, 21};
+        for (int row : rows) {
+            dotMap[row][6] = 1;
+            dotMap[row][7] = 1;
+        }
+
+        //placing money bags
+        dotMap[20][1] = 2;
+        dotMap[17][20] = 2;
+        dotMap[6][12] = 2;
+        dotMap[2][18] = 2;
 
     }
-
     @Override
     public void actionPerformed(ActionEvent e) {
         if (!inStartMenu) {
@@ -213,11 +231,11 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         if (dotMap[row][col] == 1) {
             dotMap[row][col] = 0;
             score += 10;
-            playSound(new File("pacman_chomp.wav"));
+            playSound(new File("ding.wav"));
         } else if (dotMap[row][col] == 2) {
             dotMap[row][col] = 0;
             score += 50;
-            playSound(new File("pacman_chomp.wav"));
+            playSound(new File("moneybagsound.wav"));
             scaredMode = true;
             scaredTimer = 500;
         }
@@ -225,7 +243,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         //alerts you that the scared mode is running out
         if (scaredMode) {
             scaredTimer--;
-            if (scaredTimer == 200) {
+            if (scaredTimer == 50) {
                 playSound(new File("tiktok2.wav"));
             }
             if (scaredTimer <= 0) {
@@ -262,13 +280,13 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 // Lose a life
                 lives--;
                 if (lives <= 0) {
-                    playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
+                    playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
                     JOptionPane.showMessageDialog(this, "Game Over!\nMoney: $" + score);
                     System.exit(0);
                 } else {
-                    playDeathSounds(new File("pacman_death1.wav"), new File("pacman_death2.wav"));
-                    pacmanX = 20;
-                    pacmanY = 20;
+                    playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
+                    pacmanX = 15;
+                    pacmanY = 200;
                 }
             }
         }
@@ -308,18 +326,17 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
         }
 
-        // Draw dots and power pellets
+        // Drawing money stacks and money bags
         for (int row = 0; row < dotMap.length; row++) {
             for (int col = 0; col < dotMap[0].length; col++) {
                 int x = col * tileSize;
                 int y = row * tileSize;
 
                 if (dotMap[row][col] == 1) {
-                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null); // Adjust positioning/size if needed
+                    g.drawImage(moneySprite, x + 2, y + 2, 16, 16, null);
                 }
-                else if (dotMap[row][col] == 2) {
-                    g.setColor(Color.WHITE);
-                    g.fillOval(x + 4, y + 4, 12, 12);
+                else if (dotMap[row][col] == 2 && moneyBagImage != null) {
+                    g.drawImage(moneyBagImage, x + 2, y + 2, 30, 30, null);
                 }
             }
         }

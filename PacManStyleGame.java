@@ -17,14 +17,14 @@ import java.io.*;
 import javax.imageio.*;
 
 
-// Class representing a Ghost in the game
-class Ghost {
+// Class representing a Officer in the game
+class Officer {
     BufferedImage sprite;
     int x, y, dir;
     int tileSize = 20;
 
     // Constructor loads sprite and initializes position/direction
-    public Ghost(String name, String spritePath, int x, int y) {
+    public Officer (String name, String spritePath, int x, int y) {
         this.x = x;
         this.y = y;
         this.dir = (int)(Math.random() * 4); // Random start direction
@@ -35,7 +35,7 @@ class Ghost {
         }
     }
 
-    // Moves the ghost based on current direction and maze constraints
+    // Moves the Officer (Cop Car) based on current direction and maze constraints
     public void move(int[][] maze) {
         int speed = 2;
         int nextX = x, nextY = y;
@@ -76,7 +76,7 @@ class Ghost {
         }
     }
 
-    // Draw the ghost, using different frame if scared
+    // Draw the Officer (Cop Car), using different frame if scared
     public void draw(Graphics g, boolean scared) {
         int frame = scared ? 1 : 0;
         g.drawImage(sprite.getSubimage(frame * 16, 0, 16, 16), x, y, null);
@@ -109,7 +109,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     boolean inStartMenu = true;
 
     // Ghosts
-    Ghost Ace, Stephane, Jackson, DonutMan;
+    Officer Ace, Stephane, Jackson, DonutMan;
 
     // Constructor initializes game
     public PacManStyleGame() {
@@ -122,10 +122,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         initMoney();
 
         // Initialize ghosts
-        Ace = new Ghost("Ace", "Cop Car.png", 180, 180);
-        Stephane  = new Ghost("Stephane",  "Cop Car.png", 200, 180);
-        Jackson   = new Ghost("Jackson",   "Cop Car.png", 220, 180);
-        DonutMan  = new Ghost("DonutMan",  "Cop Car.png", 240, 180);
+        Ace = new Officer("Ace", "Cop Car.png", 180, 180);
+        Stephane  = new Officer("Stephane",  "Cop Car.png", 200, 180);
+        Jackson   = new Officer("Jackson",   "Cop Car.png", 220, 180);
+        DonutMan  = new Officer("DonutMan",  "Cop Car.png", 240, 180);
 
         timer = new Timer(40, this);
         timer.start();
@@ -265,15 +265,15 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     }
 
     // Handle collision with ghost
-    void checkCollision(Ghost ghost) {
+    void checkCollision(Officer officer) {
         Rectangle pacmanRect = new Rectangle(pacmanX, pacmanY, 16, 16);
-        Rectangle ghostRect  = new Rectangle(ghost.x, ghost.y, 16, 16);
+        Rectangle officerRect  = new Rectangle(officer.x, officer.y, 16, 16);
 
-        if (pacmanRect.intersects(ghostRect)) {
+        if (pacmanRect.intersects(officerRect)) {
             if (scaredMode) {
-                // Eat ghost
-                ghost.x = 180;
-                ghost.y = 180;
+                // Push Away Officers
+                officer.x = 180;
+                officer.y = 180;
                 score += 200;
                 playSound(new File("pacman_eatghost.wav"));
             } else {
@@ -341,7 +341,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
         }
 
-        // Draw Pac-Man
+        // Draw Robber
         int frame = 0;
         if (pacmanDir == 0) frame = 1;
         else if (pacmanDir == 2) frame = 3;
@@ -349,7 +349,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         else if (pacmanDir == 6) frame = 7;
         g.drawImage(pacmanSprite, pacmanX, pacmanY, null);
 
-        // Draw ghosts
+        // Draw Officers (Cop Cars)
         Ace.draw(g, scaredMode);
         Stephane.draw(g, scaredMode);
         Jackson.draw(g, scaredMode);

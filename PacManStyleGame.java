@@ -1,12 +1,3 @@
-/** Project: Team Project
- * Purpose Details: Paceman Game
- * Course: IST 242
- * Author: Timothy Phan, Aidan Pustay, Rushita Patel, Shaan Patel, and Krish Patel
- * Date Developed: 04/24/2025
- * Last Date Changed: 04/29/2025
- * Rev: 1
- */
-
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.swing.*;
@@ -16,8 +7,6 @@ import java.awt.image.*;
 import java.io.*;
 import javax.imageio.*;
 
-
-// Class representing a Officer in the game
 class Officer {
     BufferedImage sprite;
     int x, y, dir;
@@ -34,6 +23,7 @@ class Officer {
             e.printStackTrace();
         }
     }
+
 
     // Moves the Officer (Cop Car) based on current direction and maze constraints
     public void move(int[][] maze) {
@@ -58,6 +48,7 @@ class Officer {
             // Pick new random direction if blocked
             dir = (int)(Math.random() * 4);
         }
+
 
         // At grid intersection, potentially change direction
         if (x % tileSize == 0 && y % tileSize == 0) {
@@ -91,6 +82,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     BufferedImage moneySprite;
     BufferedImage backgroundImage;
     BufferedImage moneyBagImage;
+    BufferedImage flippedBackgroundImage;
 
     int pacmanX = 15, pacmanY = 200;
     int pacmanDir = 0; // 0=left, 2=right, 4=up, 6=down
@@ -105,8 +97,18 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     int lives = 3;
     boolean scaredMode = false;
     int scaredTimer = 0;
+    boolean horizontal = false;
 
     boolean inStartMenu = true;
+
+    boolean allMoneyCollected() {
+        for (int row = 0; row < dotMap.length; row++) {
+            for (int col = 0; col < dotMap[0].length; col++) {
+                if (dotMap[row][col] == 1 || dotMap[row][col] == 2) return false;
+            }
+        }
+        return true;
+    }
 
     // Officers
     Officer Ace, Stephane, Jackson, DonutMan;
@@ -138,6 +140,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             pacmanSprite = ImageIO.read(new File("joe.png"));
             moneySprite = ImageIO.read(new File("moneystack.png"));
             backgroundImage = ImageIO.read(new File("citybackground.png"));
+            flippedBackgroundImage = ImageIO.read(new File("flippedcitybackground.png"));
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
 
         } catch (IOException e) {
@@ -216,6 +219,27 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         repaint();
     }
 
+    int[][] mirrorArray(int[][] original, boolean horizontal) {
+        int rows = original.length;
+        int cols = original[0].length;
+        int[][] mirrored = new int[rows][cols];
+
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                mirrored[row][col] = horizontal
+                        ? original[row][cols - col - 1]
+                        : original[rows - row - 1][col];
+            }
+        }
+        return mirrored;
+    }
+
+    //flips the map for level 2
+    void mirrorMazeAndDots() {
+        maze = mirrorArray(maze, horizontal);
+        dotMap = mirrorArray(dotMap, horizontal);
+        }
+
     // Game logic and movement update
     void updateGame() {
         int newX = pacmanX;
@@ -262,6 +286,24 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 scaredMode = false;
             }
         }
+        // update the level when all money is collected
+        if (allMoneyCollected()) {
+            level += 1;
+            if (level == 2) {
+                backgroundImage = flippedBackgroundImage; //switch the background
+                horizontal = true;
+                pacmanX = 385; // Reset pacman position
+                pacmanY = 200;
+                initMoney();
+                mirrorMazeAndDots(); // mirrors the maze and money
+
+            } else if (level == 3) {
+                // we can add a boss level into here)
+                pacmanX = 15;
+                pacmanY = 200;
+            }
+        }
+
 
         // Move ghosts
         Ace.move(maze);
@@ -308,6 +350,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+
 
         if (backgroundImage != null) {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);

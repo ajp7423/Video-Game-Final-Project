@@ -123,9 +123,9 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
         // Initialize ghosts
         Ace = new Ghost("Ace", "Cop Car.png", 180, 180);
-        Stephane  = new Ghost("Pinky",  "Cop Car.png", 200, 180);
-        Jackson   = new Ghost("Inky",   "Cop Car.png", 220, 180);
-        DonutMan  = new Ghost("Clyde",  "Cop Car.png", 240, 180);
+        Stephane  = new Ghost("Stephane",  "Cop Car.png", 200, 180);
+        Jackson   = new Ghost("Jackson",   "Cop Car.png", 220, 180);
+        DonutMan  = new Ghost("DonutMan",  "Cop Car.png", 240, 180);
 
         timer = new Timer(40, this);
         timer.start();

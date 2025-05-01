@@ -109,7 +109,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     boolean inStartMenu = true;
 
     // Ghosts
-    Ghost blinky, pinky, inky, clyde;
+    Ghost Ace, Stephane, Jackson, DonutMan;
 
     // Constructor initializes game
     public PacManStyleGame() {
@@ -122,10 +122,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         initMoney();
 
         // Initialize ghosts
-        blinky = new Ghost("Blinky", "Cop Car.png", 180, 180);
-        pinky  = new Ghost("Pinky",  "Cop Car.png", 200, 180);
-        inky   = new Ghost("Inky",   "Cop Car.png", 220, 180);
-        clyde  = new Ghost("Clyde",  "Cop Car.png", 240, 180);
+        Ace = new Ghost("Ace", "Cop Car.png", 180, 180);
+        Stephane  = new Ghost("Pinky",  "Cop Car.png", 200, 180);
+        Jackson   = new Ghost("Inky",   "Cop Car.png", 220, 180);
+        DonutMan  = new Ghost("Clyde",  "Cop Car.png", 240, 180);
 
         timer = new Timer(40, this);
         timer.start();
@@ -252,16 +252,16 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         }
 
         // Move ghosts
-        blinky.move(maze);
-        pinky.move(maze);
-        inky.move(maze);
-        clyde.move(maze);
+        Ace.move(maze);
+        Stephane.move(maze);
+        Jackson.move(maze);
+        DonutMan.move(maze);
 
         // Check for collisions
-        checkCollision(blinky);
-        checkCollision(pinky);
-        checkCollision(inky);
-        checkCollision(clyde);
+        checkCollision(Ace);
+        checkCollision(Stephane);
+        checkCollision(Jackson);
+        checkCollision(DonutMan);
     }
 
     // Handle collision with ghost
@@ -350,10 +350,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         g.drawImage(pacmanSprite, pacmanX, pacmanY, null);
 
         // Draw ghosts
-        blinky.draw(g, scaredMode);
-        pinky.draw(g, scaredMode);
-        inky.draw(g, scaredMode);
-        clyde.draw(g, scaredMode);
+        Ace.draw(g, scaredMode);
+        Stephane.draw(g, scaredMode);
+        Jackson.draw(g, scaredMode);
+        DonutMan.draw(g, scaredMode);
 
         // Draw HUD
         g.setColor(Color.YELLOW);

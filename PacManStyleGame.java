@@ -79,7 +79,7 @@ class Officer {
     // Draw the Officer (Cop Car), using different frame if scared
     public void draw(Graphics g, boolean scared) {
         int frame = scared ? 1 : 0;
-        g.drawImage(sprite.getSubimage(frame * 16, 0, 16, 16), x, y, null);
+        g.drawImage(sprite.getSubimage(frame * 32, 0, 32, 32), x, y, null);
     }
 }
 

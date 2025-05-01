@@ -83,7 +83,7 @@ class Officer {
     }
 }
 
-// Main Pac-Man game panel class
+// Main Pac-Man Style game panel class
 public class PacManStyleGame extends JPanel implements ActionListener, KeyListener {
 
     Timer timer;
@@ -108,7 +108,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
     boolean inStartMenu = true;
 
-    // Ghosts
+    // Officers
     Officer Ace, Stephane, Jackson, DonutMan;
 
     // Constructor initializes game
@@ -121,7 +121,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         loadMaze();
         initMoney();
 
-        // Initialize ghosts
+        // Initialize Officers
         Ace = new Officer("Ace", "Cop Car.png", 180, 180);
         Stephane  = new Officer("Stephane",  "Cop Car.png", 200, 180);
         Jackson   = new Officer("Jackson",   "Cop Car.png", 220, 180);
@@ -264,17 +264,17 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         checkCollision(DonutMan);
     }
 
-    // Handle collision with ghost
+    // Handle collision with Officer (Cop Car)
     void checkCollision(Officer officer) {
         Rectangle pacmanRect = new Rectangle(pacmanX, pacmanY, 16, 16);
         Rectangle officerRect  = new Rectangle(officer.x, officer.y, 16, 16);
 
         if (pacmanRect.intersects(officerRect)) {
             if (scaredMode) {
-                // Push Away Officers
+                // Bribe Officers
                 officer.x = 180;
                 officer.y = 180;
-                score += 200;
+                score -= 20;
                 playSound(new File("pacman_eatghost.wav"));
             } else {
                 // Lose a life

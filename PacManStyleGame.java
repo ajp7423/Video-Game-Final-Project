@@ -132,7 +132,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         playSound(new File("start.wav"));
     }
 
-    // Load Pac-Man sprite
+    // Load Cops vs. Robbers sprites
     void loadResources() {
         try {
             pacmanSprite = ImageIO.read(new File("joe.png"));

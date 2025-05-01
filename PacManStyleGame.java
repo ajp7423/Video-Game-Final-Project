@@ -153,6 +153,18 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             maze[i][0] = 1;
             maze[i][22] = 1;
         }
+
+        // YOU HAVE TO MANUALLY PLACE THE WALLS ALONG THE CITY BUILDINGS. I HAVE THE WALLS PAINTED SO YOU CAN SEE HWAT YOURE DOING
+        maze[3][0] = 1;
+        maze[3][1] = 1;
+        maze[3][2] = 1;
+        maze[3][3] = 1;
+        maze[3][4] = 1;
+        maze[3][5] = 1;
+
+        maze[2][5] = 1;
+        maze[1][5] = 1;
+        maze[0][5] = 1;
     }
 
     // Place money stacks and money bags
@@ -316,7 +328,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             return;
         }
 
-        // Draw maze walls
+        // Draw ALL maze walls
         for (int row = 0; row < maze.length; row++) {
             for (int col = 0; col < maze[0].length; col++) {
                 if (maze[row][col] == 1) {
@@ -325,6 +337,19 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 }
             }
         }
+
+        //DRAWS ONLY THE BORDER OF THE MAP. TURN THIS ON ONCE ALL THE WALLS ARE BUILT
+//        for (int row = 0; row < maze.length; row++) {
+//            for (int col = 0; col < maze[0].length; col++) {
+//                if (maze[row][col] == 1) {
+//                    // Check if the wall is part of the border (edge of the maze)
+//                    if (row == 0 || row == maze.length - 1 || col == 0 || col == maze[0].length - 1) {
+//                        g.setColor(Color.BLUE);  // Border color
+//                        g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+//                    }
+//                }
+//            }
+//        }
 
         // Drawing money stacks and money bags
         for (int row = 0; row < dotMap.length; row++) {

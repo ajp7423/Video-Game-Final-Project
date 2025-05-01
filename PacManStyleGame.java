@@ -122,10 +122,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         initMoney();
 
         // Initialize ghosts
-        blinky = new Ghost("Blinky", "red ghost.png", 180, 180);
-        pinky  = new Ghost("Pinky",  "pink ghost.png", 200, 180);
-        inky   = new Ghost("Inky",   "blue ghost.png", 220, 180);
-        clyde  = new Ghost("Clyde",  "orange ghost.png", 240, 180);
+        blinky = new Ghost("Blinky", "Cop Car.png", 180, 180);
+        pinky  = new Ghost("Pinky",  "Cop Car.png", 200, 180);
+        inky   = new Ghost("Inky",   "Cop Car.png", 220, 180);
+        clyde  = new Ghost("Clyde",  "Cop Car.png", 240, 180);
 
         timer = new Timer(40, this);
         timer.start();

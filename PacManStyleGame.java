@@ -323,7 +323,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         }
 
 
-        // Move ghosts
+        // Move officers
         Ace.move(maze);
         Stephane.move(maze);
         Jackson.move(maze);
@@ -346,7 +346,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 // Bribe Officers
                 officer.x = 180;
                 officer.y = 180;
-                score -= 20;
+                score -= 50;
                 playSound(new File("pacman_eatghost.wav"));
             } else {
                 // Lose a life
@@ -419,10 +419,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
         // Draw Robber
         int frame = 0;
-        if (robberDir == 0) frame = 1;
-        else if (robberDir == 2) frame = 3;
-        else if (robberDir == 4) frame = 5;
-        else if (robberDir == 6) frame = 7;
+        if (robberDir == 0) frame = 0;
+        else if (robberDir == 2) frame = 0;
+        else if (robberDir == 4) frame = 0;
+        else if (robberDir == 6) frame = 0;
         g.drawImage(robberSprite, robberX, robberY, null);
 
         // Draw Officers (Cop Cars)

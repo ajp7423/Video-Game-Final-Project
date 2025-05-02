@@ -157,23 +157,22 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             maze[i][0] = 1;
             maze[i][22] = 1;
         }
-
-        // YOU HAVE TO MANUALLY PLACE THE WALLS ALONG THE CITY BUILDINGS. I HAVE THE WALLS PAINTED SO YOU CAN SEE HWAT YOURE DOING
-
-        // Wall Formation and Collision For Building #1 Using Array List
+ // YOU HAVE TO MANUALLY PLACE THE WALLS ALONG THE CITY BUILDINGS. I HAVE THE WALLS PAINTED SO YOU CAN SEE HWAT YOURE DOING
         maze[3][0] = 1;
         maze[3][1] = 1;
         maze[3][2] = 1;
         maze[3][3] = 1;
         maze[3][4] = 1;
         maze[3][5] = 1;
+
         maze[2][5] = 1;
         maze[1][5] = 1;
         maze[0][5] = 1;
 
-        // Wall Formation and Collision For Building #2 Using Array List
         maze[1][8] = 1;
         maze[2][8] = 1;
+        maze[3][8] = 1;
+
         maze[3][8] = 1;
         maze[3][9] = 1;
         maze[3][10] = 1;
@@ -184,8 +183,162 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[3][15] = 1;
         maze[3][16] = 1;
         maze[3][17] = 1;
-        maze[2][17] = 1;
-        maze[1][17] = 1;
+
+
+        maze[1][17] =1;
+        maze[2][17] =1;
+        maze[3][17] =1;
+
+        maze[1][19] =1;
+        maze[2][19] =1;
+        maze[3][19] =1;
+
+        maze [3][19]= 1;
+        maze [3][20]=1;
+        maze [3][21]=1;
+
+        maze[6][8] = 1;
+        maze[6][9] = 1;
+        maze[6][10] = 1;
+        maze[6][11] = 1;
+
+
+        maze[7][8] = 1;
+        maze[7][9] = 1;
+        maze[7][10] = 1;
+        maze[7][11] = 1;
+
+        maze[6][13] = 1;
+        maze[6][14] = 1;
+        maze[6][15] = 1;
+        maze[6][16] = 1;
+        maze[6][17] = 1;
+        maze[7][13] = 1;
+        maze[7][14] = 1;
+        maze[7][15] = 1;
+        maze[7][16] = 1;
+        maze[7][17] = 1;
+
+        maze[6][19] = 1;
+        maze[6][20] = 1;
+        maze[6][21] = 1;
+        maze[7][19] = 1;
+        maze[7][20] = 1;
+        maze[7][21] = 1;
+
+        maze[9][8] = 1;
+        maze[9][9] = 1;
+        maze[9][10] = 1;
+        maze[9][11] = 1;
+        maze[10][8] = 1;
+        maze[10][11] = 1;
+
+        maze[11][8] = 1;
+        maze[11][9] = 1;
+        maze[11][10] = 1;
+        maze[11][11] = 1;
+
+        maze[9][13] = 1;
+        maze[9][14] = 1;
+        maze[9][15] = 1;
+        maze[9][16] = 1;
+        maze[9][17] = 1;
+        maze[10][13] = 1;
+        maze[10][17] = 1;
+        maze[11][13] = 1;
+        maze[11][14] = 1;
+        maze[11][15] = 1;
+        maze[11][16] = 1;
+        maze[11][17] = 1;
+
+        maze[9][19] = 1;
+        maze[9][20] = 1;
+        maze[9][21] = 1;
+        maze[10][19] = 1;
+        maze[10][21] = 1;
+        maze[11][19] = 1;
+        maze[11][20] = 1;
+        maze[11][21] = 1;
+
+        maze[14][8] = 1;
+        maze[14][9] = 1;
+        maze[14][10] = 1;
+        maze[14][11] = 1;
+        maze[14][12] = 1;
+        maze[14][13] = 1;
+        maze[14][14] = 1;
+        maze[14][15] = 1;
+        maze[14][16] = 1;
+        maze[14][17] = 1;
+
+        maze[14][19] = 1;
+        maze[14][20] = 1;
+        maze[14][21] = 1;
+
+        maze[15][8] = 1;
+        maze[16][8] = 1;
+        maze[17][8] = 1;
+
+        maze[17][9] = 1;
+        maze[17][10] = 1;
+        maze[17][11] = 1;
+        maze[17][12] = 1;
+        maze[17][13] = 1;
+        maze[17][14] = 1;
+        maze[17][15] = 1;
+        maze[17][16] = 1;
+        maze[17][17] = 1;
+        maze[17][19] = 1;
+        maze[17][20] = 1;
+        maze[17][21] = 1;
+
+        maze[15][19] = 1;
+        maze[16][19] = 1;
+        maze[17][19] = 1;
+        maze[17][20] = 1;
+        maze[19][20] = 1;
+        maze[19][21] = 1;
+        maze[19][22] = 1;
+        maze[15][22] = 1;
+        maze[16][22] = 1;
+        maze[17][22] = 1;
+
+        maze[19][19] = 1;
+        maze[20][19] = 1;
+        maze[21][19] = 1;
+        maze[22][19] = 1;
+
+        maze[15][17] = 1;
+        maze[16][17] = 1;
+        maze[17][17] = 1;
+
+        maze[19][8] = 1;
+        maze[19][9] = 1;
+        maze[19][10] = 1;
+        maze[19][11] = 1;
+        maze[19][12] = 1;
+
+        maze[19][15] = 1;
+        maze[19][16] = 1;
+        maze[19][17] = 1;
+        maze[19][19] = 1;
+        maze[19][20] = 1;
+        maze[19][21] = 1;
+
+        maze[19][15] = 1;
+        maze[20][15] = 1;
+        maze[21][15] = 1;
+        maze[19][17] = 1;
+        maze[20][17] = 1;
+        maze[21][17] = 1;
+
+
+        maze[19][8] = 1;
+        maze[20][8] = 1;
+        maze[21][8] = 1;
+        maze[19][12] = 1;
+        maze[20][12] = 1;
+        maze[21][12] = 1;
     }
 
     // Place money stacks and money bags

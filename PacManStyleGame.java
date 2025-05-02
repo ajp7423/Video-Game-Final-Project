@@ -123,11 +123,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         loadMaze();
         initMoney();
 
+
         // Initialize Officers
-        Ace = new Officer("Ace", "Cop Car.png", 180, 180);
-        Stephane  = new Officer("Stephane",  "Cop Car.png", 200, 180);
-        Jackson   = new Officer("Jackson",   "Cop Car.png", 220, 180);
-        DonutMan  = new Officer("DonutMan",  "Cop Car.png", 240, 180);
+        Ace = new Officer("Ace", "Red Cop Car.png", 180, 180);
+        Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 200, 180);
+        Jackson   = new Officer("Jackson", "White Cop Car.png", 220, 180);
+        DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 240, 180);
 
         timer = new Timer(40, this);
         timer.start();
@@ -157,7 +158,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             maze[i][22] = 1;
         }
 
-        // YOU HAVE TO MANUALLY PLACE THE WALLS ALONG THE CITY BUILDINGS. I HAVE THE WALLS PAINTED SO YOU CAN SEE WHAT YOU'RE DOING
+        // YOU HAVE TO MANUALLY PLACE THE WALLS ALONG THE CITY BUILDINGS. I HAVE THE WALLS PAINTED SO YOU CAN SEE HWAT YOURE DOING
 
         // Wall Formation and Collision For Building #1
         maze[3][0] = 1;
@@ -226,8 +227,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         dotMap[17][20] = 2;
         dotMap[6][12] = 2;
         dotMap[2][18] = 2;
-    }
 
+    }
     @Override
     public void actionPerformed(ActionEvent e) {
         if (!inStartMenu) {
@@ -255,7 +256,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     void mirrorMazeAndDots() {
         maze = mirrorArray(maze, horizontal);
         dotMap = mirrorArray(dotMap, horizontal);
-        }
+    }
 
     // Game logic and movement update
     void updateGame() {
@@ -359,6 +360,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     pacmanX = 15;
                     pacmanY = 200;
                 }
+
             }
         }
     }
@@ -377,7 +379,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             // Title screen
             g.setColor(Color.YELLOW);
             g.setFont(new Font("Arial", Font.BOLD, 36));
-            String title = "Cops vs. Robbers";
+            String title = "Robbers vs. Cops";
             int titleWidth = g.getFontMetrics().stringWidth(title);
             g.drawString(title, (getWidth() - titleWidth) / 2, getHeight() / 2 - 50);
 
@@ -398,18 +400,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
         }
 
-        //DRAWS ONLY THE BORDER OF THE MAP. TURN THIS ON ONCE ALL THE WALLS ARE BUILT
-//        for (int row = 0; row < maze.length; row++) {
-//            for (int col = 0; col < maze[0].length; col++) {
-//                if (maze[row][col] == 1) {
-//                    // Check if the wall is part of the border (edge of the maze)
-//                    if (row == 0 || row == maze.length - 1 || col == 0 || col == maze[0].length - 1) {
-//                        g.setColor(Color.BLUE);  // Border color
-//                        g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
-//                    }
-//                }
-//            }
-//        }
+
 
         // Drawing money stacks and money bags
         for (int row = 0; row < dotMap.length; row++) {

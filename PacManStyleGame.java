@@ -200,13 +200,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         // Sort leaderboard based on score
         leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
 
-        // Prepare the leaderboard text
         StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
         for (int i = 0; i < leaderboard.size(); i++) {
             lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
         }
 
-        // Show leaderboard in a dialog
+        // Show leaderboard
         JOptionPane.showMessageDialog(this, lbText.toString(), "Leaderboard", JOptionPane.INFORMATION_MESSAGE);
     }
 

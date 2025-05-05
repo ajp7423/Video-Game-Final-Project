@@ -1,2 +1,3 @@
 Aidan,80
 oak,10
+Anonymous,-60

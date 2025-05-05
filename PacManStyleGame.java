@@ -483,6 +483,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
         }
 
+        // Targets the player
+        Ace.setTarget(robberX, robberY);
+        Stephane.setTarget(robberX, robberY);
+        Jackson .setTarget(robberX, robberY);
+        DonutMan.setTarget(robberX, robberY);
+
         // Move officers
         Ace.move(maze);
         Stephane.move(maze);

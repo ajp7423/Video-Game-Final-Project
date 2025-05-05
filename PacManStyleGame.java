@@ -122,6 +122,42 @@ class Officer {
     }
 }
 
+class Boss extends Officer {
+    private int health = 5;
+
+    public Boss(int startX, int startY) {
+        super("Tenpenny", "Cop Car (Black Boss Car).png", startX, startY, AIType.CHASER);
+    }
+
+    @Override
+    public void move(int[][] maze) {
+        // Move differently from regular officers (e.g., faster or smarter)
+        // For simplicity, reuse parent move logic for now
+        super.move(maze);
+    }
+
+    public void takeDamage() {
+        health--;
+    }
+
+    public boolean isDefeated() {
+        return health <= 0;
+    }
+
+    public void draw(Graphics g, boolean bribeMode) {
+        int[] frameMap = {1,0,2,3};
+        int frame = frameMap[dir];
+        int yOffset = (bribeMode && sprite.getHeight()>=64) ? sprite.getHeight()/2 : 0;
+        BufferedImage sub;
+        try {
+            sub = sprite.getSubimage(frame*32, yOffset, 32,32);
+        } catch (RasterFormatException ex) {
+            sub = sprite.getSubimage(frame*32, 0,32,32);
+        }
+        g.drawImage(sub, x, y, null);
+    }
+}
+
 // Main Pac-Man Style game panel class
 public class PacManStyleGame extends JPanel implements ActionListener, KeyListener {
 
@@ -131,6 +167,9 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     BufferedImage backgroundImage;
     BufferedImage moneyBagImage;
     BufferedImage flippedBackgroundImage;
+    Boss boss;
+    BufferedImage bossSprite;
+    boolean bossLevel = false;
 
     int robberX = 15, robberY = 200;
     int robberDir = 0; // 0=left, 2=right, 4=up, 6=down
@@ -227,6 +266,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             backgroundImage = ImageIO.read(new File("citybackground.png"));
             flippedBackgroundImage = ImageIO.read(new File("flippedcitybackground.png"));
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
+            bossSprite = ImageIO.read(new File("Cop Car (Black Boss Car).png"));
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -610,8 +650,11 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
             } else if (level == 3) {
                 // we can add a boss level into here)
-                robberX = 15;
+                bossLevel = true;
+                robberX = 385;
                 robberY = 200;
+                boss = new Boss(180, 200); // Spawns boss
+                initMoney();
             }
         }
 
@@ -620,6 +663,11 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         Stephane.setTarget(robberX, robberY);
         Jackson .setTarget(robberX, robberY);
         DonutMan.setTarget(robberX, robberY);
+        if (bossLevel && boss != null) {
+            boss.setTarget(robberX, robberY);
+            boss.move(maze);
+        }
+
 
         // Move officers
         Ace.move(maze);
@@ -638,6 +686,28 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     void checkCollision(Officer officer) {
         Rectangle robberRect = new Rectangle(robberX, robberY, 16, 16);
         Rectangle officerRect  = new Rectangle(officer.x, officer.y, 16, 16);
+
+        if (bossLevel && boss != null) {
+            Rectangle bossRect = new Rectangle(boss.x, boss.y, 20, 20);
+            if (robberRect.intersects(bossRect)) {
+                if (bribeMode) {
+                    boss.takeDamage();
+                    score += 50;
+                    playSound(new File("hitBoss.wav"));
+                    if (boss.isDefeated()) {
+                        playSound(new File("bossDefeated.wav"));
+                        boss = null;
+                        bossLevel = false;
+                        level++;
+                        // Game won
+                        JOptionPane.showMessageDialog(this, "You defeated the Boss! You win!");
+                        System.exit(0);
+                    }
+                } else {
+                    lives--;
+                }
+            }
+        }
 
         if (robberRect.intersects(officerRect)) {
             if (bribeMode) {
@@ -672,8 +742,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
-                    robberX = 15;
-                    robberY = 200;
+                    if (level == 1){
+                        robberX = 15;
+                        robberY = 200;
+                    } else {
+                        robberX = 385;
+                    }
                 }
             }
         }
@@ -710,14 +784,14 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         }
 
         // Draw ALL maze walls
-        //for (int row = 0; row < maze.length; row++) {
-            //for (int col = 0; col < maze[0].length; col++) {
-                //if (maze[row][col] == 1) {
-                    //g.setColor(Color.BLUE);
-                    //g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
-                //}
-            //}
-        //}
+//        for (int row = 0; row < maze.length; row++) {
+//            for (int col = 0; col < maze[0].length; col++) {
+//                if (maze[row][col] == 1) {
+//                    g.setColor(Color.BLUE);
+//                    g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+//                }
+//            }
+//        }
 
 
         // Drawing money stacks and money bags
@@ -748,6 +822,10 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         Stephane.draw(g, bribeMode);
         Jackson.draw(g, bribeMode);
         DonutMan.draw(g, bribeMode);
+
+        if (bossLevel && boss != null) {
+            boss.draw(g, bribeMode);
+        }
 
         // Draw HUD
         g.setColor(Color.YELLOW);

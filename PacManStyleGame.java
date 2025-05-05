@@ -10,24 +10,32 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import javax.imageio.*;
 
-// Officer.java
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import java.awt.*;
-import java.awt.image.*;
-import java.io.*;
-import javax.imageio.*;
+// JInput imports for Xbox controller
+import net.java.games.input.Controller;
+import net.java.games.input.ControllerEnvironment;
+import net.java.games.input.Component;
 
+// suppress JInput INFO logs
+import java.util.Random;
+import java.util.logging.Logger;
+import java.util.logging.Level;
+
+// AI types for each cop’s behavior
+enum AIType { CHASER, AMBUSHER, SCATTER, RANDOM }
+
+// Officer Class (non-public so it can share this file)
 class Officer {
     BufferedImage sprite;
     int x, y, dir;
     int tileSize = 20;
 
-    // Constructor loads sprite and initializes position/direction
-    public Officer(String name, String spritePath, int x, int y) {
-        this.x = x;
-        this.y = y;
-        this.dir = (int)(Math.random() * 4); // Random start direction 0=L,1=R,2=U,3=D
+    private AIType ai;
+    private int targetX, targetY;
+
+    public Officer(String name, String spritePath, int x, int y, AIType ai) {
+        this.x = x; this.y = y;
+        this.dir = (int)(Math.random() * 4);  // 0=L,1=R,2=U,3=D
+        this.ai  = ai;
         try {
             sprite = ImageIO.read(new File(spritePath));
         } catch (IOException e) {
@@ -35,61 +43,84 @@ class Officer {
         }
     }
 
-    // Moves the Officer (Cop Car) based on current direction and maze constraints
+    public void setTarget(int px, int py) {
+        this.targetX = px;
+        this.targetY = py;
+    }
+
     public void move(int[][] maze) {
         int speed = 2;
         int nextX = x, nextY = y;
-
-        if (dir == 0) nextX -= speed;
-        else if (dir == 1) nextX += speed;
-        else if (dir == 2) nextY -= speed;
-        else if (dir == 3) nextY += speed;
+        if (dir == 0)       nextX -= speed;
+        else if (dir == 1)  nextX += speed;
+        else if (dir == 2)  nextY -= speed;
+        else if (dir == 3)  nextY += speed;
 
         int row = (nextY + tileSize/2) / tileSize;
         int col = (nextX + tileSize/2) / tileSize;
-
         if (maze[row][col] == 0) {
-            x = nextX;
-            y = nextY;
+            x = nextX; y = nextY;
         } else {
             dir = (int)(Math.random() * 4);
         }
 
         if (x % tileSize == 0 && y % tileSize == 0) {
-            int[] possible = new int[4];
-            int count = 0;
-            if (maze[y/tileSize][(x-tileSize)/tileSize] == 0) possible[count++] = 0;
-            if (maze[y/tileSize][(x+tileSize)/tileSize] == 0) possible[count++] = 1;
-            if (maze[(y-tileSize)/tileSize][x/tileSize] == 0) possible[count++] = 2;
-            if (maze[(y+tileSize)/tileSize][x/tileSize] == 0) possible[count++] = 3;
-            if (count > 0) dir = possible[(int)(Math.random() * count)];
+            dir = chooseDirection(maze);
         }
     }
 
-    // Draw the Officer (Cop Car) with defensive frame selection
     public void draw(Graphics g, boolean bribe) {
-        // dir: 0=left,1=right,2=up,3=down
-        // sprite frames: 0=right,1=left,2=up,3=down (left-to-right)
-        int[] frameMap = {1, 0, 2, 3};
+        int[] frameMap = {1,0,2,3};
         int frame = frameMap[dir];
-
-        int yOffset = 0;
-        // only attempt second row if it really exists
-        if (bribe && sprite.getHeight() >= 64) {
-            yOffset = sprite.getHeight()/2;
-        }
-
+        int yOffset = (bribe && sprite.getHeight()>=64) ? sprite.getHeight()/2 : 0;
         BufferedImage sub;
         try {
-            sub = sprite.getSubimage(frame * 32, yOffset, 32, 32);
+            sub = sprite.getSubimage(frame*32, yOffset, 32,32);
         } catch (RasterFormatException ex) {
-            // fallback to first row if out-of-bounds
-            sub = sprite.getSubimage(frame * 32, 0, 32, 32);
+            sub = sprite.getSubimage(frame*32, 0,32,32);
         }
         g.drawImage(sub, x, y, null);
     }
-}
 
+    // AI helpers
+    private boolean canGo(int d, int[][] maze) {
+        int tx = x + (d==1?tileSize:(d==0?-tileSize:0));
+        int ty = y + (d==3?tileSize:(d==2?-tileSize:0));
+        int row = (ty+tileSize/2)/tileSize, col = (tx+tileSize/2)/tileSize;
+        return maze[row][col] == 0;
+    }
+
+    private int chooseDirection(int[][] maze) {
+        List<Integer> turns = new ArrayList<>();
+        for (int d=0; d<4; d++) if (canGo(d, maze)) turns.add(d);
+        if (turns.isEmpty()) return dir;
+
+        switch (ai) {
+            case CHASER:
+                return greedy(turns, targetX, targetY);
+            case AMBUSHER:
+                int ax = targetX + ((dir==1?4:(dir==0?-4:0)) * tileSize);
+                int ay = targetY + ((dir==3?4:(dir==2?-4:0)) * tileSize);
+                return greedy(turns, ax, ay);
+            case SCATTER:
+                return greedy(turns, 0, 0);
+            case RANDOM:
+            default:
+                return turns.get(new Random().nextInt(turns.size()));
+        }
+    }
+
+    private int greedy(List<Integer> turns, int tx, int ty) {
+        double best=Double.MAX_VALUE; int pick=turns.get(0);
+        for (int d:turns) {
+            int cx = x + (d==1?tileSize:(d==0?-tileSize:0));
+            int cy = y + (d==3?tileSize:(d==2?-tileSize:0));
+            double dist = Math.pow(cx-tx,2) + Math.pow(cy-ty,2);
+            if (dist<best) { best=dist; pick=d; }
+        }
+        return pick;
+    }
+}
 
 // Main Pac-Man Style game panel class
 public class PacManStyleGame extends JPanel implements ActionListener, KeyListener {
@@ -115,8 +146,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     boolean bribeMode = false;
     int bribeTimer = 0;
     boolean horizontal = false;
-
     boolean inStartMenu = true;
+
+    // ─── new controller fields ───────────────────────────────────────────────
+    private Controller xboxController;
+    private Component xAxis, yAxis, pov, startButton;
+    private int lastKeyPressed = -1;
 
     boolean allMoneyCollected() {
         for (int row = 0; row < dotMap.length; row++) {
@@ -140,12 +175,43 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         loadMaze();
         initMoney();
 
+        // ── SUPPRESS JINPUT LOGGING ─────────────────────────────
+        Logger jinputLog = Logger.getLogger("net.java.games.input");
+        jinputLog.setLevel(Level.OFF);
+        jinputLog.setUseParentHandlers(false);
+
+        setPreferredSize(new Dimension(460, 460));
+        setBackground(Color.BLACK);
+        setFocusable(true);
+        addKeyListener(this);
+        loadResources();
+        loadMaze();
+        initMoney();
+
+        // ─── find the Xbox controller ───────────────────────────────────
+        Controller[] controllers =
+                ControllerEnvironment.getDefaultEnvironment().getControllers();
+        for (Controller c : controllers) {
+            if (c.getType() == Controller.Type.GAMEPAD) {
+                xboxController = c;
+                break;
+            }
+        }
+        if (xboxController != null) {
+            xAxis = xboxController.getComponent(Component.Identifier.Axis.X);
+            yAxis = xboxController.getComponent(Component.Identifier.Axis.Y);
+            pov = xboxController.getComponent(Component.Identifier.Axis.POV);
+            startButton = xboxController.getComponent(Component.Identifier.Button._7);
+        } else {
+            System.out.println("No gamepad found; using keyboard only.");
+        }
+
 
         // Initialize Officers
-        Ace = new Officer("Ace", "Red Cop Car.png", 180, 180);
-        Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 200, 180);
-        Jackson   = new Officer("Jackson", "White Cop Car.png", 220, 180);
-        DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 240, 180);
+        Ace = new Officer("Ace", "Red Cop Car.png", 180, 180, AIType.CHASER);
+        Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 200, 180, AIType.AMBUSHER);
+        Jackson   = new Officer("Jackson", "White Cop Car.png", 220, 180, AIType.RANDOM);
+        DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 240, 180, AIType.RANDOM);
 
         timer = new Timer(40, this);
         timer.start();
@@ -298,15 +364,21 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         dotMap[17][20] = 2;
         dotMap[6][12] = 2;
         dotMap[2][18] = 2;
-
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (!inStartMenu) {
-            updateGame();
+        if (xboxController!=null) xboxController.poll();
+        if (inStartMenu) {
+            if ((startButton!=null && startButton.getPollData()==1.0f)
+                    || lastKeyPressed==KeyEvent.VK_ENTER) {
+                inStartMenu=false;
+            }
+            repaint(); return;
         }
-        repaint();
+        updateGame(); repaint();
     }
+
 
     int[][] mirrorArray(int[][] original, boolean horizontal) {
         int rows = original.length;
@@ -333,6 +405,24 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     void updateGame() {
         int newX = robberX;
         int newY = robberY;
+
+        // ─── poll gamepad & set robberDir ───────────────────────────────────
+        if (xboxController != null) {
+            xboxController.poll();
+            float hat = pov.getPollData();
+            // use the nested POV enum, not static fields on Component
+            if (hat == Component.POV.UP)    robberDir = 4;
+            else if (hat == Component.POV.DOWN)  robberDir = 6;
+            else if (hat == Component.POV.LEFT)  robberDir = 0;
+            else if (hat == Component.POV.RIGHT) robberDir = 2;
+            else {
+                float xv = xAxis.getPollData(), yv = yAxis.getPollData();
+                if (Math.abs(xv) > 0.5f || Math.abs(yv) > 0.5f) {
+                    if (Math.abs(xv) > Math.abs(yv)) robberDir = (xv < 0 ? 0 : 2);
+                    else                              robberDir = (yv < 0 ? 4 : 6);
+                }
+            }
+        }
 
         // Move based on direction
         if (robberDir == 0) newX -= 3;

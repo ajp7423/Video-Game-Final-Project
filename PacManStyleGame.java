@@ -454,13 +454,13 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[7][16] = 1;
         maze[7][17] = 1;
 
-        // Wall Formation and Collision For Building #5 Using Array List:
+        // Wall Formation and Collision For Building #6 Using Array List:
         maze[6][20] = 1;
         maze[6][21] = 1;
         maze[7][20] = 1;
         maze[7][21] = 1;
 
-        // Wall Formation and Collision For Building #6 Using Array List:
+        // Wall Formation and Collision For Building #7 Using Array List:
         maze[9][14] = 1;
         maze[9][15] = 1;
         maze[9][16] = 1;
@@ -474,7 +474,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[11][16] = 1;
         maze[11][17] = 1;
 
-        // Wall Formation and Collision For Building #6 Using Array List:
+        // Wall Formation and Collision For Building #8 Using Array List:
         maze[9][20] = 1;
         maze[9][21] = 1;
         maze[10][20] = 1;
@@ -482,7 +482,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[11][20] = 1;
         maze[11][21] = 1;
 
-        // Wall Formation and Collision For Building #6 Using Array List:
+        // Wall Formation and Collision For Building #9 Using Array List:
         maze[14][8] = 1;
         maze[14][9] = 1;
         maze[14][10] = 1;
@@ -508,17 +508,20 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[17][16] = 1;
         maze[17][17] = 1;
 
-        // Wall Formation and Collision For Building #7 Using Array List:
+        // Wall Formation and Collision For Building #10 Using Array List:
         maze[15][20] = 1;
         maze[15][21] = 1;
         maze[16][20] = 1;
         maze[16][21] = 1;
+        maze[17][21] = 1;
+        maze[18][21] = 1;
+        maze[19][21] = 1;
         maze[20][20] = 1;
         maze[20][21] = 1;
         maze[21][20] = 1;
         maze[21][21] = 1;
 
-        // Wall Formation and Collision For Building #8 Using Array List:
+        // Wall Formation and Collision For Building #11 Using Array List:
         maze[19][8] = 1;
         maze[19][9] = 1;
         maze[19][10] = 1;
@@ -529,7 +532,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[21][8] = 1;
         maze[21][12] = 1;
 
-        // Wall Formation and Collision For Building #9 Using Array List:
+        // Wall Formation and Collision For Building #12 Using Array List:
         maze[19][15] = 1;
         maze[19][16] = 1;
         maze[19][17] = 1;
@@ -538,7 +541,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         maze[21][15] = 1;
         maze[21][17] = 1;
 
-        // Wall Formation and Collision For Building #10 Using Array List:
+        // Wall Formation and Collision For Building #13 Using Array List:
         maze[9][8] = 1;
         maze[9][9] = 1;
         maze[9][10] = 1;

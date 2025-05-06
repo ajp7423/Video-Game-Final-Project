@@ -51,6 +51,9 @@ class Officer {
     }
 
     public void move(int[][] maze) {
+        // 0) Recompute direction toward the player every tick:
+        this.dir = chooseDirection(maze);
+
         int speed = 2;
         int nextX = x, nextY = y;
         if (dir == 0)       nextX -= speed;
@@ -63,11 +66,8 @@ class Officer {
         if (maze[row][col] == 0) {
             x = nextX; y = nextY;
         } else {
-            dir = (int)(Math.random() * 4);
-        }
-
-        if (x % tileSize == 0 && y % tileSize == 0) {
-            dir = chooseDirection(maze);
+            // if blocked, pick another chase direction immediately
+            this.dir = chooseDirection(maze);
         }
     }
 
@@ -251,8 +251,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     Point donutSpawn = new Point(350, 400);
 
 
-
-
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
     private Component xAxis, yAxis, pov, startButton, viewLbButton;
@@ -318,8 +316,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         // Initialize Officers
         Ace = new Officer("Ace", "Red Cop Car.png", 120, 90, AIType.CHASER);
         Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 120, 400, AIType.AMBUSHER);
-        Jackson   = new Officer("Jackson", "White Cop Car.png", 400, 100, AIType.RANDOM);
-        DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 400, 350, AIType.RANDOM);
+        Jackson   = new Officer("Jackson", "White Cop Car.png", 400, 100, AIType.CHASER);
+        DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 400, 350, AIType.AMBUSHER);
 
         timer = new Timer(40, this);
         timer.start();
@@ -787,8 +785,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 robberY = 200;
                 Ace = new Officer("Ace", "Red Cop Car.png", 90, 120, AIType.CHASER);
                 Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 400, 120, AIType.AMBUSHER);
-                Jackson   = new Officer("Jackson", "White Cop Car.png", 320, 285, AIType.RANDOM);
-                DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 350, 400, AIType.RANDOM);
+                Jackson   = new Officer("Jackson", "White Cop Car.png", 320, 285, AIType.CHASER);
+                DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 300, 400, AIType.AMBUSHER);
                 initMoney();
                 mirrorMazeAndDots(); // mirrors the maze and money
 

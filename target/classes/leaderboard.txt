@@ -1,3 +1,5 @@
-OAK,1680
-Aidan,80
-Anonymous,-60
+Aidan,3010
+Aidan,2990
+Anonymous,1950
+Aidan,1950
+Anonymous,1930

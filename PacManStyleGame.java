@@ -28,11 +28,13 @@ class Officer {
     BufferedImage sprite;
     int x, y, dir;
     int tileSize = 20;
+    public String name;
 
     private AIType ai;
     private int targetX, targetY;
 
     public Officer(String name, String spritePath, int x, int y, AIType ai) {
+        this.name = name;
         this.x = x; this.y = y;
         this.dir = (int)(Math.random() * 4);  // 0=L,1=R,2=U,3=D
         this.ai  = ai;
@@ -83,14 +85,14 @@ class Officer {
     }
 
     // AI helpers
-    private boolean canGo(int d, int[][] maze) {
+    protected boolean canGo(int d, int[][] maze) {
         int tx = x + (d==1?tileSize:(d==0?-tileSize:0));
         int ty = y + (d==3?tileSize:(d==2?-tileSize:0));
         int row = (ty+tileSize/2)/tileSize, col = (tx+tileSize/2)/tileSize;
         return maze[row][col] == 0;
     }
 
-    private int chooseDirection(int[][] maze) {
+    protected int chooseDirection(int[][] maze) {
         List<Integer> turns = new ArrayList<>();
         for (int d=0; d<4; d++) if (canGo(d, maze)) turns.add(d);
         if (turns.isEmpty()) return dir;
@@ -110,7 +112,7 @@ class Officer {
         }
     }
 
-    private int greedy(List<Integer> turns, int tx, int ty) {
+    protected int greedy(List<Integer> turns, int tx, int ty) {
         double best=Double.MAX_VALUE; int pick=turns.get(0);
         for (int d:turns) {
             int cx = x + (d==1?tileSize:(d==0?-tileSize:0));
@@ -131,9 +133,25 @@ class Boss extends Officer {
 
     @Override
     public void move(int[][] maze) {
-        // Move differently from regular officers (e.g., faster or smarter)
-        // For simplicity, reuse parent move logic for now
-        super.move(maze);
+        int speed = 3; // Faster than the default 2
+        int nextX = x, nextY = y;
+        if (dir == 0) nextX -= speed;
+        else if (dir == 1) nextX += speed;
+        else if (dir == 2) nextY -= speed;
+        else if (dir == 3) nextY += speed;
+
+        int row = (nextY + tileSize / 2) / tileSize;
+        int col = (nextX + tileSize / 2) / tileSize;
+        if (maze[row][col] == 0) {
+            x = nextX;
+            y = nextY;
+        } else {
+            dir = (int) (Math.random() * 4);
+        }
+
+        if (x % tileSize == 0 && y % tileSize == 0) {
+            dir = chooseDirection(maze);
+        }
     }
 
     public void takeDamage() {
@@ -145,16 +163,33 @@ class Boss extends Officer {
     }
 
     public void draw(Graphics g, boolean bribeMode) {
-        int[] frameMap = {1,0,2,3};
+        int[] frameMap = {1, 0, 2, 3};
         int frame = frameMap[dir];
-        int yOffset = (bribeMode && sprite.getHeight()>=64) ? sprite.getHeight()/2 : 0;
+        int yOffset = 0;
         BufferedImage sub;
         try {
-            sub = sprite.getSubimage(frame*32, yOffset, 32,32);
+            sub = sprite.getSubimage(frame * 32, yOffset, 40, 40);
         } catch (RasterFormatException ex) {
-            sub = sprite.getSubimage(frame*32, 0,32,32);
+            sub = sprite.getSubimage(frame * 32, 0, 32, 32);
         }
         g.drawImage(sub, x, y, null);
+
+        // Draw health bar
+        int barWidth = 40;
+        int barHeight = 6;
+        int healthBarX = x;
+        int healthBarY = y - 10;
+
+        g.setColor(Color.RED);
+        g.fillRect(healthBarX, healthBarY, barWidth, barHeight);
+
+        g.setColor(Color.GREEN);
+        int maxHealth = 5;  // Boss now takes 5 hits
+        int currentHealthWidth = (int) ((health / (double) maxHealth) * barWidth);
+        g.fillRect(healthBarX, healthBarY, currentHealthWidth, barHeight);
+
+        g.setColor(Color.BLACK);
+        g.drawRect(healthBarX, healthBarY, barWidth, barHeight);
     }
 }
 
@@ -167,9 +202,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     BufferedImage backgroundImage;
     BufferedImage moneyBagImage;
     BufferedImage flippedBackgroundImage;
+    BufferedImage gunPowerUp;
+    BufferedImage healthPowerUp;
     Boss boss;
     BufferedImage bossSprite;
     boolean bossLevel = false;
+    boolean backgroundFlipped = false;
 
     int robberX = 15, robberY = 200;
     int robberDir = 0; // 0=left, 2=right, 4=up, 6=down
@@ -186,6 +224,34 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     int bribeTimer = 0;
     boolean horizontal = false;
     boolean inStartMenu = true;
+    boolean gunMode = false;
+    int ammoCounter = 0;
+    int bulletX, bulletY;
+    int bulletDir = -1;
+    int bulletSpeed = 5;
+    boolean bulletActive = false;
+    int[][] gunSpawnPositions = {
+            {4, 19},
+            {12, 7}};
+    int[][] healthSpawnPositions = {
+            {20, 17},
+            {18, 2},};
+    int[] gunRespawnTimer = new int[gunSpawnPositions.length];
+    int[] healthRespawnTimer = new int[healthSpawnPositions.length];
+    private boolean showLevelUp = false;
+    private long levelUpStartTime = 0;
+    private final int LEVEL_UP_DURATION = 1000;
+    private boolean showBossFight = false;
+    private long bossFightStartTime = 0;
+    private final int BOSS_FIGHT_DURATION = 1000;
+
+    Point aceSpawn = new Point(90, 120);
+    Point stephaneSpawn = new Point(400, 120);
+    Point jacksonSpawn = new Point(320, 285);
+    Point donutSpawn = new Point(350, 400);
+
+
+
 
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
@@ -195,7 +261,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     boolean allMoneyCollected() {
         for (int row = 0; row < dotMap.length; row++) {
             for (int col = 0; col < dotMap[0].length; col++) {
-                if (dotMap[row][col] == 1 || dotMap[row][col] == 2) return false;
+                if (dotMap[row][col] == 1 || dotMap[row][col] == 2 || dotMap[row][col] == 3 || dotMap[row][col] == 4) return false;
             }
         }
         return true;
@@ -213,6 +279,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         loadResources();
         loadMaze();
         initMoney();
+
+
 
         // ── SUPPRESS JINPUT LOGGING ─────────────────────────────
         Logger jinputLog = Logger.getLogger("net.java.games.input");
@@ -267,6 +335,8 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             flippedBackgroundImage = ImageIO.read(new File("flippedcitybackground.png"));
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
             bossSprite = ImageIO.read(new File("Cop Car (Black Boss Car).png"));
+            gunPowerUp = ImageIO.read(new File("gunpowerup.png"));
+            healthPowerUp = ImageIO.read(new File("pink ghost.png")); //STILL NEEDS WORK
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -573,6 +643,18 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         dotMap = mirrorArray(dotMap, horizontal);
     }
 
+    public void activateGunMode() {
+        gunMode = true;
+        ammoCounter = 3;
+    }
+
+    public void shootBullet() {
+        bulletX = robberX + 20;
+        bulletY = robberY + 20;
+        bulletDir = robberDir;
+        bulletActive = true;
+    }
+
     // Game logic and movement update
     void updateGame() {
         int newX = robberX;
@@ -611,6 +693,16 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             robberY = newY;
         }
 
+        // Targets the player
+        Ace.setTarget(robberX, robberY);
+        Stephane.setTarget(robberX, robberY);
+        Jackson .setTarget(robberX, robberY);
+        DonutMan.setTarget(robberX, robberY);
+        if (bossLevel && boss != null) {
+            boss.setTarget(robberX, robberY);
+            boss.move(maze);
+        }
+
         // Collects Money or Money Bag
         row = (robberY + tileSize / 2) / tileSize;
         col = (robberX + tileSize / 2) / tileSize;
@@ -625,6 +717,26 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             playSound(new File("moneybagsound.wav"));
             bribeMode = true;
             bribeTimer = 500;
+        } else if (dotMap[row][col] == 3) {
+            dotMap[row][col] = 0;
+            playSound(new File("gunCock.wav"));
+            activateGunMode();
+            for (int i = 0; i < gunSpawnPositions.length; i++) {
+                if (gunSpawnPositions[i][0] == row && gunSpawnPositions[i][1] == col) {
+                    gunRespawnTimer[i] = 220;
+                    break;
+                }
+            }
+        } else if (dotMap[row][col] == 4) {
+            dotMap[row][col] = 0;
+            playSound(new File("healthUp.wav"));
+            lives += 1;
+            for (int i = 0; i < healthSpawnPositions.length; i++) {
+                if (healthSpawnPositions[i][0] == row && healthSpawnPositions[i][1] == col) {
+                    healthRespawnTimer[i] = 220;
+                    break;
+                }
+            }
         }
 
         //alerts you that the bribe mode is running out
@@ -637,37 +749,62 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 bribeMode = false;
             }
         }
+
+        if (bulletActive) {
+            switch (bulletDir) {
+                case 0:
+                    bulletX -= 10;
+                    break; // Left
+                case 2:
+                    bulletX += 10;
+                    break; // Right
+                case 4:
+                    bulletY -= 10;
+                    break; // Up
+                case 6:
+                    bulletY += 10;
+                    break; // Down
+
+            }
+            // Turn off if off screen
+            if (bulletX < 0 || bulletX > getWidth() || bulletY < 0 || bulletY > getHeight()) {
+                bulletActive = false;
+            }
+        }
         // update the level when all money is collected
         if (allMoneyCollected()) {
             level += 1;
             if (level == 2) {
-                backgroundImage = flippedBackgroundImage; //switch the background
+                showLevelUp = true;
+                levelUpStartTime = System.currentTimeMillis();
+                playSound(new File("levelUp.wav"));
+                backgroundFlipped = true;
                 horizontal = true;
                 robberX = 385; // Reset pacman position
                 robberY = 200;
+                Ace = new Officer("Ace", "Red Cop Car.png", 90, 120, AIType.CHASER);
+                Stephane  = new Officer("Stephane",  "Pink Cop Car.png", 400, 120, AIType.AMBUSHER);
+                Jackson   = new Officer("Jackson", "White Cop Car.png", 320, 285, AIType.RANDOM);
+                DonutMan  = new Officer("DonutMan",  "Donut Cop Car.png", 350, 400, AIType.RANDOM);
                 initMoney();
                 mirrorMazeAndDots(); // mirrors the maze and money
 
             } else if (level == 3) {
-                // we can add a boss level into here)
+                showBossFight = true;
+                playSound(new File("bossFight.wav"));
                 bossLevel = true;
-                robberX = 385;
-                robberY = 200;
-                boss = new Boss(180, 200); // Spawns boss
-                initMoney();
+                bossFightStartTime = System.currentTimeMillis();
+                robberX = 70;
+                robberY = 30;
+                boss = new Boss(380, 350); // Spawns boss
+
+                dotMap[4][19] = 3; // make 3 equal to the gun
+                dotMap[20][17] = 4; //make 4 equal to health
+                dotMap[12][7] = 3;
+                dotMap[18][2] = 4;
+
             }
         }
-
-        // Targets the player
-        Ace.setTarget(robberX, robberY);
-        Stephane.setTarget(robberX, robberY);
-        Jackson .setTarget(robberX, robberY);
-        DonutMan.setTarget(robberX, robberY);
-        if (bossLevel && boss != null) {
-            boss.setTarget(robberX, robberY);
-            boss.move(maze);
-        }
-
 
         // Move officers
         Ace.move(maze);
@@ -680,44 +817,107 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         checkCollision(Stephane);
         checkCollision(Jackson);
         checkCollision(DonutMan);
+
+        // Check for gun respawn
+        if (level == 3) {
+            for (int i = 0; i < gunRespawnTimer.length; i++) {
+                if (gunRespawnTimer[i] > 0) {
+                    gunRespawnTimer[i]--; // Decrement the respawn timer
+                } else if (gunRespawnTimer[i] == 0) {
+                    int gunRow = gunSpawnPositions[i][0];
+                    int gunCol = gunSpawnPositions[i][1];
+                    dotMap[gunRow][gunCol] = 3; // Respawn gun power-up
+                }
+            }
+        }
+
+        // Check for health respawn
+        if (level == 3) {
+            for (int i = 0; i < healthRespawnTimer.length; i++) {
+                if (healthRespawnTimer[i] > 0) {
+                    healthRespawnTimer[i]--; // Decrement the respawn timer
+                } else if (healthRespawnTimer[i] == 0) {
+                    int healthRow = healthSpawnPositions[i][0];
+                    int healthCol = healthSpawnPositions[i][1];
+                    dotMap[healthRow][healthCol] = 4; // Respawn health power-up
+                }
+            }
+        }
+
     }
 
     // Handle collision with Officer (Cop Car)
     void checkCollision(Officer officer) {
         Rectangle robberRect = new Rectangle(robberX, robberY, 16, 16);
-        Rectangle officerRect  = new Rectangle(officer.x, officer.y, 16, 16);
+        Rectangle officerRect = new Rectangle(officer.x, officer.y, 16, 16);
 
+        // Boss bullet collision
+        if (bossLevel && boss != null && bulletActive) {
+            Rectangle bossRect = new Rectangle(boss.x, boss.y, 20, 20);
+            Rectangle bulletRect = new Rectangle(bulletX, bulletY, 8, 8);
+
+            if (bulletRect.intersects(bossRect)) {
+                boss.takeDamage();
+                bulletActive = false;
+                score += 50;
+                playSound(new File("hitBoss.wav"));
+
+                if (boss.isDefeated()) {
+                    playSound(new File("bossDefeated.wav"));
+                    score += 1000;
+                    boss = null;
+                    bossLevel = false;
+
+                    String name = JOptionPane.showInputDialog(this, "You defeated the Boss! You win!\nEnter your name:");
+                    if (name == null || name.trim().isEmpty()) name = "Anonymous";
+
+                    List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
+                    leaderboard.add(new String[]{name, String.valueOf(score)});
+
+                    leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+                    if (leaderboard.size() > 5) leaderboard = leaderboard.subList(0, 5);
+
+                    saveLeaderboard(leaderboard, "leaderboard.txt");
+
+                    StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
+                    for (int i = 0; i < leaderboard.size(); i++) {
+                        lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+                    }
+                    JOptionPane.showMessageDialog(this, lbText.toString());
+
+                    System.exit(0);
+                }
+            }
+            if (bulletActive) {
+                if (bulletRect.intersects(officerRect)) {
+                    // Reset officer to spawn point
+                    if (officer.name.equals("Ace")) {
+                        officer.x = aceSpawn.x;
+                        officer.y = aceSpawn.y;
+                    } else if (officer.name.equals("Stephane")) {
+                        officer.x = stephaneSpawn.x;
+                        officer.y = stephaneSpawn.y;
+                    } else if (officer.name.equals("Jackson")) {
+                        officer.x = jacksonSpawn.x;
+                        officer.y = jacksonSpawn.y;
+                    } else if (officer.name.equals("DonutMan")) {
+                        officer.x = donutSpawn.x;
+                        officer.y = donutSpawn.y;
+                    }
+
+                    bulletActive = false;
+                    playSound(new File("pacman_eatghost.wav"));
+                    score += 50;
+                    return; // Don't check regular collision if shot
+                }
+            }
+
+        }
+
+        // Boss collision with player - always harmful
         if (bossLevel && boss != null) {
             Rectangle bossRect = new Rectangle(boss.x, boss.y, 20, 20);
             if (robberRect.intersects(bossRect)) {
-                if (bribeMode) {
-                    boss.takeDamage();
-                    score += 50;
-                    playSound(new File("hitBoss.wav"));
-                    if (boss.isDefeated()) {
-                        playSound(new File("bossDefeated.wav"));
-                        boss = null;
-                        bossLevel = false;
-                        level++;
-                        // Game won
-                        JOptionPane.showMessageDialog(this, "You defeated the Boss! You win!");
-                        System.exit(0);
-                    }
-                } else {
-                    lives--;
-                }
-            }
-        }
-
-        if (robberRect.intersects(officerRect)) {
-            if (bribeMode) {
-                // Bribe Officers
-                officer.x = 250;
-                officer.y = 230;
-                score -= 20;
-                playSound(new File("pacman_eatghost.wav"));
-            } else {
-                // Lose a life
                 lives--;
                 if (lives <= 0) {
                     playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
@@ -735,33 +935,78 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
                     StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
                     for (int i = 0; i < leaderboard.size(); i++) {
-                        lbText.append((i+1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+                        lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
                     }
                     JOptionPane.showMessageDialog(this, lbText.toString());
 
                     System.exit(0);
                 } else {
                     playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
-                    if (level == 1){
+                    if (level == 1) {
                         robberX = 15;
                         robberY = 200;
                     } else {
                         robberX = 385;
+                        robberY = 180;
+                    }
+                }
+            }
+        }
+
+        // Officer collision
+        if (robberRect.intersects(officerRect)) {
+            if (bribeMode) {
+                officer.x = 250;
+                officer.y = 230;
+                score -= 20;
+                playSound(new File("pacman_eatghost.wav"));
+            } else {
+                lives--;
+                if (lives <= 0) {
+                    playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
+
+                    String name = JOptionPane.showInputDialog(this, "Game Over!\nEnter your name:");
+                    if (name == null || name.trim().isEmpty()) name = "Anonymous";
+
+                    List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
+                    leaderboard.add(new String[]{name, String.valueOf(score)});
+
+                    leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+                    if (leaderboard.size() > 5) leaderboard = leaderboard.subList(0, 5);
+
+                    saveLeaderboard(leaderboard, "leaderboard.txt");
+
+                    StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
+                    for (int i = 0; i < leaderboard.size(); i++) {
+                        lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+                    }
+                    JOptionPane.showMessageDialog(this, lbText.toString());
+
+                    System.exit(0);
+                } else {
+                    playDeathSounds(new File("Death Sound Robber.wav"), new File("pacman_death2.wav"));
+                    if (level == 1) {
+                        robberX = 15;
+                        robberY = 200;
+                    } else {
+                        robberX = 385;
+                        robberY = 180;
                     }
                 }
             }
         }
     }
-
     // Draw the game
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-
-        if (backgroundImage != null) {
+        if (backgroundFlipped) {
+            g.drawImage(flippedBackgroundImage, 0, 0, getWidth(), getHeight(), null);
+        } else {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);
         }
+
 
         if (inStartMenu) {
             // Title screen
@@ -783,17 +1028,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             return;
         }
 
-        // Draw ALL maze walls
-//        for (int row = 0; row < maze.length; row++) {
-//            for (int col = 0; col < maze[0].length; col++) {
-//                if (maze[row][col] == 1) {
-//                    g.setColor(Color.BLUE);
-//                    g.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
-//                }
-//            }
-//        }
-
-
         // Drawing money stacks and money bags
         for (int row = 0; row < dotMap.length; row++) {
             for (int col = 0; col < dotMap[0].length; col++) {
@@ -806,8 +1040,21 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 else if (dotMap[row][col] == 2 && moneyBagImage != null) {
                     g.drawImage(moneyBagImage, x + 2, y + 2, 30, 30, null);
                 }
+                else if (dotMap[row][col] == 3 && gunPowerUp != null) {
+                    g.drawImage(gunPowerUp, x + 2, y + 2, 30, 30, null);
+                }
+                else if (dotMap[row][col] == 4 && healthPowerUp != null) {
+                    g.drawImage(healthPowerUp, x + 2, y + 2, 30, 20, null);
+                }
             }
         }
+
+        //draw bullet
+        if (bulletActive) {
+            g.setColor(Color.YELLOW);
+            g.fillOval(bulletX, bulletY, 10, 10);
+        }
+
 
         // Draw Robber
         int frame = 0;
@@ -839,6 +1086,36 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
         String livesText = "Lives: " + lives;
         int livesTextWidth = g.getFontMetrics().stringWidth(livesText);
         g.drawString(livesText, getWidth() - livesTextWidth - 10, 15);
+
+        if (showLevelUp) {
+            long elapsed = System.currentTimeMillis() - levelUpStartTime;
+            if (elapsed < LEVEL_UP_DURATION) {
+                g.setFont(new Font("Arial", Font.BOLD, 48));
+                g.setColor(Color.YELLOW);
+                String text = "LEVEL UP!";
+                FontMetrics fm = g.getFontMetrics();
+                int textWidth = fm.stringWidth(text);
+                g.drawString(text, (getWidth() - textWidth) / 2, getHeight() / 2);
+            } else {
+                showLevelUp = false;
+            }
+        }
+
+        if (showBossFight) {
+            long elapsed = System.currentTimeMillis() - bossFightStartTime;
+            if (elapsed < BOSS_FIGHT_DURATION) {
+                g.setFont(new Font("Arial", Font.BOLD, 48));
+                g.setColor(Color.RED);
+                String text = "BOSS FIGHT!";
+                FontMetrics fm = g.getFontMetrics();
+                int textWidth = fm.stringWidth(text);
+                g.drawString(text, (getWidth() - textWidth) / 2, getHeight() / 2);
+            } else {
+                showBossFight = false;
+            }
+        }
+
+
     }
 
     // Handle key presses
@@ -854,8 +1131,16 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             if (key == KeyEvent.VK_RIGHT) robberDir = 2;
             if (key == KeyEvent.VK_UP) robberDir = 4;
             if (key == KeyEvent.VK_DOWN) robberDir = 6;
+
+            if (key == KeyEvent.VK_SPACE && gunMode && ammoCounter > 0) {
+                playSound(new File("gunshot.wav"));
+                shootBullet();
+                ammoCounter--;
+                if (ammoCounter == 0) gunMode = false;
+            }
         }
     }
+
 
     public void keyReleased(KeyEvent e) {}
     public void keyTyped(KeyEvent e) {}

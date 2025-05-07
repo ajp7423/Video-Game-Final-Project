@@ -200,7 +200,12 @@ class Character {
 }
 
 class Boss extends Officer {
-    private int health = 5; // Private access
+    private boolean angry = false;
+    private int angryCooldown = 0;
+    private int bulletCooldown = 0;
+    public List<Rectangle> bossBullets = new ArrayList<>();
+
+    public int health = 5; // Private access
 
     public Boss(int startX, int startY) {
         super("Tenpenny", "Cop Car (Black Boss Car).png", startX, startY, AIType.CHASER);
@@ -213,7 +218,7 @@ class Boss extends Officer {
 
     @Override
     public void move(int[][] maze) {
-        int speed = 3; // Faster than the default 2
+        int speed = angry ? 5 : 3;
         int nextX = x, nextY = y;
         if (dir == 0) nextX -= speed;
         else if (dir == 1) nextX += speed;
@@ -222,7 +227,7 @@ class Boss extends Officer {
 
         int row = (nextY + tileSize / 2) / tileSize;
         int col = (nextX + tileSize / 2) / tileSize;
-        if (row >= 0 && row < maze.length && col >= 0 && col < maze[0].length && maze[row][col] == 0) { // Added bounds check
+        if (row >= 0 && row < maze.length && col >= 0 && col < maze[0].length && maze[row][col] == 0) {
             x = nextX;
             y = nextY;
         } else {
@@ -232,11 +237,28 @@ class Boss extends Officer {
         if (x % tileSize == 0 && y % tileSize == 0) {
             dir = chooseDirection(maze);
         }
+
+        if (angry) {
+            angryCooldown--;
+            if (angryCooldown <= 0) angry = false;
+
+            bulletCooldown--;
+            if (bulletCooldown <= 0) {
+                bulletCooldown = 50; // time between boss bullets
+            }
+        }
     }
+
 
     public void takeDamage() {
         health--;
+        if (health <= 2 && !angry) {
+            angry = true;
+            angryCooldown = 300; // lasts for some time
+            bulletCooldown = 0;  // start shooting immediately
+        }
     }
+
 
     public boolean isDefeated() {
         return health <= 0;
@@ -453,7 +475,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
             bossSprite = ImageIO.read(new File("Cop Car (Black Boss Car).png"));
             gunPowerUp = ImageIO.read(new File("gunpowerup.png"));
-            healthPowerUp = ImageIO.read(new File("pink ghost.png")); //STILL NEEDS WORK
+            healthPowerUp = ImageIO.read(new File("food.png")); //STILL NEEDS WORK
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -807,7 +829,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
         // Transition to the PLAYING state
         currentState = GameState.PLAYING;
-        playSound(new File("start.wav")); // Play start sound again
     }
 
 
@@ -1117,7 +1138,29 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
                 if (boss.isDefeated()) { // This calls a public method, which is fine
                     playSound(new File("bossDefeated.wav"));
-                    // Trigger game win logic (handled in allMoneyCollected for level 4)
+                    playSound(new File("bossDefeated.wav"));
+                    score += 1000;
+                    boss = null;
+                    bossLevel = false;
+
+                    String name = JOptionPane.showInputDialog(this, "You defeated the Boss! You win!\nEnter your name:");
+                    if (name == null || name.trim().isEmpty()) name = "Anonymous";
+
+                    List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
+                    leaderboard.add(new String[]{name, String.valueOf(score)});
+
+                    leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+                    if (leaderboard.size() > 5) leaderboard = leaderboard.subList(0, 5);
+
+                    saveLeaderboard(leaderboard, "leaderboard.txt");
+
+                    StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
+                    for (int i = 0; i < leaderboard.size(); i++) {
+                        lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+                    }
+                    JOptionPane.showMessageDialog(this, lbText.toString());
+
+                    System.exit(0);
                 }
             }
         }

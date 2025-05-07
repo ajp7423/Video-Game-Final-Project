@@ -24,7 +24,7 @@ import java.util.logging.Level;
 enum AIType { CHASER, AMBUSHER, SCATTER, RANDOM }
 
 // Enum to manage the different states of the game
-enum GameState { START_MENU, CHARACTER_SELECT, PLAYING, GAME_OVER, RESTART } // Added CHARACTER_SELECT and RESTART states
+enum GameState { START_MENU, CHARACTER_SELECT, PLAYING, GAME_OVER, RESTART }
 
 // Officer Class (non-public so it can share this file)
 class Officer {
@@ -284,10 +284,11 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
-    private Component xAxis, yAxis, pov, startButton, viewLbButton;
+    private Component xAxis, yAxis, pov, startButton, viewLbButton, rbButton;
     private boolean lbWasDown = false;     // to detect edge-trigger
     // NEW: track previous state of Start button
     private boolean prevStartDown = false;
+    private boolean prevRbDown = false;
 
     boolean allMoneyCollected() {
         for (int row = 0; row < dotMap.length; row++) {
@@ -354,7 +355,9 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             yAxis = xboxController.getComponent(Component.Identifier.Axis.Y);
             pov = xboxController.getComponent(Component.Identifier.Axis.POV);
             startButton = xboxController.getComponent(Component.Identifier.Button._7);
-            viewLbButton= xboxController.getComponent(Component.Identifier.Button._4);
+            viewLbButton = xboxController.getComponent(Component.Identifier.Button._4);
+            rbButton = xboxController.getComponent(Component.Identifier.Button._5);
+
         } else {
             System.out.println("No gamepad found; using keyboard only.");
         }
@@ -786,6 +789,14 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     else if (povDir == Component.POV.DOWN)  playerDir = 6;
                 }
             }
+
+            // RB to reset on game over/restart
+            boolean rbDown = (rbButton != null && rbButton.getPollData() == 1.0f);
+            if (!prevRbDown && rbDown && (currentState == GameState.GAME_OVER || currentState == GameState.RESTART)) {
+                currentState = GameState.CHARACTER_SELECT;
+            }
+            prevRbDown = rbDown;
+
         }
 
         // existing switch for game states

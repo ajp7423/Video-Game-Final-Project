@@ -352,7 +352,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
             bossSprite = ImageIO.read(new File("Cop Car (Black Boss Car).png"));
             gunPowerUp = ImageIO.read(new File("gunpowerup.png"));
-            healthPowerUp = ImageIO.read(new File("pink ghost.png")); //STILL NEEDS WORK
+            healthPowerUp = ImageIO.read(new File("Food.png")); //STILL NEEDS WORK
 
         } catch (IOException e) {
             e.printStackTrace();

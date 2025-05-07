@@ -157,6 +157,19 @@ class Character {
         frame.pack();
         frame.setVisible(true);
     }
+    public void playDeathSequence() {
+        new Thread(() -> {
+            try {
+                Clip clip = AudioSystem.getClip();
+                clip.open(AudioSystem.getAudioInputStream(new File("zombie death.wav")));
+                clip.start();
+                Thread.sleep(clip.getMicrosecondLength() / 1000);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
 }
     class Game {
      static void main(String[] args) {
@@ -187,7 +200,7 @@ class Character {
 }
 
 class Boss extends Officer {
-    private int health = 5; // Private access
+    public int health = 5; // Private access
 
     public Boss(int startX, int startY) {
         super("Tenpenny", "Cop Car (Black Boss Car).png", startX, startY, AIType.CHASER);
@@ -341,11 +354,12 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
-    private Component xAxis, yAxis, pov, startButton, viewLbButton, rbButton;
+    private Component xAxis, yAxis, pov, startButton, viewLbButton, rbButton, xButton;
     private boolean lbWasDown = false;     // to detect edge-trigger
     // NEW: track previous state of Start button
     private boolean prevStartDown = false;
     private boolean prevRbDown = false;
+    private boolean prevXButtonDown = false;  // track X button
 
     boolean allMoneyCollected() {
         for (int row = 0; row < dotMap.length; row++) {
@@ -414,6 +428,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             startButton = xboxController.getComponent(Component.Identifier.Button._7);
             viewLbButton = xboxController.getComponent(Component.Identifier.Button._4);
             rbButton = xboxController.getComponent(Component.Identifier.Button._5);
+            xButton=xboxController.getComponent(Component.Identifier.Button._2); // X button
 
         } else {
             System.out.println("No gamepad found; using keyboard only.");
@@ -440,7 +455,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             moneyBagImage = ImageIO.read(new File("moneybag.png"));
             bossSprite = ImageIO.read(new File("Cop Car (Black Boss Car).png"));
             gunPowerUp = ImageIO.read(new File("gunpowerup.png"));
-            healthPowerUp = ImageIO.read(new File("pink ghost.png")); //STILL NEEDS WORK
+            healthPowerUp = ImageIO.read(new File("food.png")); //STILL NEEDS WORK
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -794,7 +809,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
         // Transition to the PLAYING state
         currentState = GameState.PLAYING;
-        playSound(new File("start.wav")); // Play start sound again
     }
 
 
@@ -817,6 +831,13 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                 }
             }
             prevStartDown = startDown;
+
+            // Handle X button for shooting
+            boolean xDown = (xButton!=null && xButton.getPollData()==1.0f);
+            if (!prevXButtonDown && xDown && currentState==GameState.PLAYING && gunMode && ammoCounter>0) {
+                shootBullet(); ammoCounter--; if(ammoCounter==0) gunMode=false; playSound(new File("gunshot.wav"));
+            }
+            prevXButtonDown = xDown;
 
             // Handle D-pad input during character selection
             if (currentState == GameState.CHARACTER_SELECT && pov != null) {
@@ -1104,7 +1125,29 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
                 if (boss.isDefeated()) { // This calls a public method, which is fine
                     playSound(new File("bossDefeated.wav"));
-                    // Trigger game win logic (handled in allMoneyCollected for level 4)
+                    playSound(new File("bossDefeated.wav"));
+                    score += 1000;
+                    boss = null;
+                    bossLevel = false;
+
+                    String name = JOptionPane.showInputDialog(this, "You defeated the Boss! You win!\nEnter your name:");
+                    if (name == null || name.trim().isEmpty()) name = "Anonymous";
+
+                    List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
+                    leaderboard.add(new String[]{name, String.valueOf(score)});
+
+                    leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+                    if (leaderboard.size() > 5) leaderboard = leaderboard.subList(0, 5);
+
+                    saveLeaderboard(leaderboard, "leaderboard.txt");
+
+                    StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
+                    for (int i = 0; i < leaderboard.size(); i++) {
+                        lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+                    }
+                    JOptionPane.showMessageDialog(this, lbText.toString());
+
+                    System.exit(0);
                 }
             }
         }

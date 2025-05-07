@@ -213,7 +213,10 @@ class Boss extends Officer {
 
     @Override
     public void move(int[][] maze) {
-        int speed = 3; // Faster than the default 2
+        // 0) Recompute direction toward the player every tick:
+        this.dir = chooseDirection(maze);
+
+        int speed = 2;
         int nextX = x, nextY = y;
         if (dir == 0) nextX -= speed;
         else if (dir == 1) nextX += speed;
@@ -226,7 +229,8 @@ class Boss extends Officer {
             x = nextX;
             y = nextY;
         } else {
-            dir = (int) (Math.random() * 4);
+            // if blocked, pick another chase direction immediately
+            this.dir = chooseDirection(maze);
         }
 
         if (x % tileSize == 0 && y % tileSize == 0) {
@@ -866,7 +870,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     selectedCharacterIndex = (selectedCharacterIndex + 1) % characterSprites.length;
                 }
             }
-
 
             // --- NEW: map analog sticks to movement in PLAYING ---
             if (currentState == GameState.PLAYING) {

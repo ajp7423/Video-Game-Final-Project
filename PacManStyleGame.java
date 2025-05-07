@@ -157,6 +157,19 @@ class Character {
         frame.pack();
         frame.setVisible(true);
     }
+    public void playDeathSequence() {
+        new Thread(() -> {
+            try {
+                Clip clip = AudioSystem.getClip();
+                clip.open(AudioSystem.getAudioInputStream(new File("zombie death.wav")));
+                clip.start();
+                Thread.sleep(clip.getMicrosecondLength() / 1000);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
 }
     class Game {
      static void main(String[] args) {

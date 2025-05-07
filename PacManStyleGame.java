@@ -351,6 +351,9 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     private Point initialJacksonSpawn = new Point(400, 100);
     private Point initialDonutSpawn = new Point(400, 350);
 
+    // Leaderboard & dialogs
+    private JDialog leaderboardDialog;
+    private boolean leaderboardOpen = false;
 
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
@@ -490,20 +493,31 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     }
 
     private void viewLeaderboard() {
-        // Load leaderboard from file
-        List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
+        if (!leaderboardOpen) {
+            List<String[]> list = loadLeaderboard("leaderboard.txt");
+            StringBuilder html = new StringBuilder("<html><body style='font-family:arial;'>");
+            for (int i=0;i<list.size();i++) {
+                html.append(String.format("%d. %s — $%s<br>", i+1, list.get(i)[0], list.get(i)[1]));
+            }
+            html.append("</body></html>");
 
-        // Sort leaderboard based on score
-        leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+            leaderboardDialog = new JDialog(
+                    SwingUtilities.getWindowAncestor(this),
+                    "Leaderboard",
+                    Dialog.ModalityType.MODELESS
+            );
+            leaderboardDialog.getContentPane().add(new JLabel(html.toString()));
+            leaderboardDialog.pack();
+            leaderboardDialog.setLocationRelativeTo(this);
+            leaderboardDialog.setVisible(true);
 
-        StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
-        for (int i = 0; i < leaderboard.size(); i++) {
-            lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
+            leaderboardOpen = true;
+        } else {
+            leaderboardDialog.dispose();
+            leaderboardOpen = false;
         }
-
-        // Show leaderboard
-        JOptionPane.showMessageDialog(this, lbText.toString(), "Leaderboard", JOptionPane.INFORMATION_MESSAGE);
     }
+
 
     private void handleGameOver() {
         // This method will handle the blocking operations (dialogs)

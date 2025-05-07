@@ -1,3 +1,12 @@
+/** Project: Team Project
+ * Purpose Details: Cops VS Robbers
+ * Course: IST 242
+ * Author: Timothy Phan, Aidan Jude Pustay, Shaan Patel, Krish Patel, Rushita Patel
+ * Date Developed: 04/25/25
+ * Last Date Changed: 05/07/2025
+ * Rev: 1
+ */
+
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.swing.*;

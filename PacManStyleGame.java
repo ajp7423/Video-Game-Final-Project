@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 import java.util.logging.Level;
 
 // AI types for each cop’s behavior
-enum AIType { CHASER, AMBUSHER}
+enum AIType {CHASER, AMBUSHER}
 
 // Enum to manage the different states of the game
 enum GameState { START_MENU, CHARACTER_SELECT, PLAYING, GAME_OVER, RESTART }

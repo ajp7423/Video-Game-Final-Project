@@ -17,11 +17,12 @@ import net.java.games.input.Component;
 
 // suppress JInput INFO logs
 import java.util.Random;
+import java.util.Scanner;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 
 // AI types for each cop’s behavior
-enum AIType { CHASER, AMBUSHER, SCATTER, RANDOM }
+enum AIType { CHASER, AMBUSHER}
 
 // Enum to manage the different states of the game
 enum GameState { START_MENU, CHARACTER_SELECT, PLAYING, GAME_OVER, RESTART }
@@ -109,9 +110,6 @@ class Officer {
                 int ax = targetX + ((dir==1?4:(dir==0?-4:0)) * tileSize);
                 int ay = targetY + ((dir==3?4:(dir==2?-4:0)) * tileSize);
                 return greedy(turns, ax, ay);
-            case SCATTER:
-                return greedy(turns, 0, 0);
-            case RANDOM:
             default:
                 return turns.get(new Random().nextInt(turns.size()));
         }
@@ -126,6 +124,65 @@ class Officer {
             if (dist<best) { best=dist; pick=d; }
         }
         return pick;
+    }
+}
+
+
+class Character {
+    String name;
+    String type;
+    private String ability;
+    private String imagePath;
+
+    public Character(String name, String type, String ability, String imagePath) {
+        this.name = name;
+        this.type = type;
+        this.ability = ability;
+        this.imagePath = imagePath;
+    }
+
+    public void displayInfo() {
+        System.out.println("\nName: " + name);
+        System.out.println("Type: " + type);
+        System.out.println("Special Ability: " + ability);
+        showImage();
+    }
+
+    public void showImage() {
+        JFrame frame = new JFrame(name);
+        ImageIcon icon = new ImageIcon(imagePath);
+        JLabel label = new JLabel(icon);
+        frame.add(label);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setVisible(true);
+    }
+}
+    class Game {
+     static void main(String[] args) {
+        Character zomboy = new Character("Zomboy", "Undead Brawler", "Rage Bite", "Zomboy.png");
+        Character zomgirl = new Character("Zomgirl", "Undead Sorceress", "Dark Charm", "Zomgirl.png");
+
+        Character[] characters = { zomboy, zomgirl };
+
+        System.out.println("Choose your character:");
+        for (int i = 0; i < characters.length; i++) {
+            System.out.println((i + 1) + ". " + characters[i].name + " (" + characters[i].type + ")");
+        }
+
+        Scanner scanner = new Scanner(System.in);
+        int choice = -1;
+
+        while (choice < 1 || choice > characters.length) {
+            System.out.print("Enter the number of your choice: ");
+            if (scanner.hasNextInt()) {
+                choice = scanner.nextInt();
+            } else {
+                scanner.next(); // discard invalid input
+            }
+        }
+
+        characters[choice - 1].displayInfo();
     }
 }
 
@@ -237,7 +294,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     private GameState currentState = GameState.START_MENU;
 
     // Character Selection variables
-    private String[] characterSpritePaths = {"joe.png", "character2.png", "character3.png"}; // Add your character sprite paths here
+    private String[] characterSpritePaths = {"joe.png", "character2.png", "character3.png", "zomboy.png","zomgirl.png"}; // Add your character sprite paths here
     private BufferedImage[] characterSprites;
     private int selectedCharacterIndex = 0;
 
@@ -276,7 +333,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     Point donutSpawn = new Point(350, 400);
 
     // Store initial officer positions for restarting
-    private Point initialAceSpawn = new Point(120, 90);
+    private Point initialAceSpawn = new Point(80, 90);
     private Point initialStephaneSpawn = new Point(120, 400);
     private Point initialJacksonSpawn = new Point(400, 100);
     private Point initialDonutSpawn = new Point(400, 350);
@@ -761,15 +818,20 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
             prevStartDown = startDown;
 
-            // --- NEW: use POV d-pad in character select ---
+            // Handle D-pad input during character selection
             if (currentState == GameState.CHARACTER_SELECT && pov != null) {
                 float povDir = pov.getPollData();
+
                 if (povDir == Component.POV.LEFT) {
+                    // Move to the previous character (wraps around to last)
                     selectedCharacterIndex = (selectedCharacterIndex - 1 + characterSprites.length) % characterSprites.length;
+
                 } else if (povDir == Component.POV.RIGHT) {
+                    // Move to the next character (wraps around to first)
                     selectedCharacterIndex = (selectedCharacterIndex + 1) % characterSprites.length;
                 }
             }
+
 
             // --- NEW: map analog sticks to movement in PLAYING ---
             if (currentState == GameState.PLAYING) {

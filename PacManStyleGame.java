@@ -1,3 +1,12 @@
+/** Project: Team Project
+ * Purpose Details: Cops VS Robbers
+ * Course: IST 242
+ * Author: Timothy Phan, Aidan Jude Pustay, Shaan Patel, Krish Patel, Rushita Patel
+ * Date Developed: 04/25/25
+ * Last Date Changed: 05/07/2025
+ * Rev: 1
+ */
+
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.swing.*;
@@ -22,7 +31,7 @@ import java.util.logging.Logger;
 import java.util.logging.Level;
 
 // AI types for each cop’s behavior
-enum AIType {CHASER, AMBUSHER}
+enum AIType { CHASER, AMBUSHER}
 
 // Enum to manage the different states of the game
 enum GameState { START_MENU, CHARACTER_SELECT, PLAYING, GAME_OVER, RESTART }
@@ -200,6 +209,11 @@ class Character {
 }
 
 class Boss extends Officer {
+    private boolean angry = false;
+    private int angryCooldown = 0;
+    private int bulletCooldown = 0;
+    public List<Rectangle> bossBullets = new ArrayList<>();
+
     public int health = 5; // Private access
 
     public Boss(int startX, int startY) {
@@ -213,10 +227,7 @@ class Boss extends Officer {
 
     @Override
     public void move(int[][] maze) {
-        // 0) Recompute direction toward the player every tick:
-        this.dir = chooseDirection(maze);
-
-        int speed = 2;
+        int speed = angry ? 5 : 3;
         int nextX = x, nextY = y;
         if (dir == 0) nextX -= speed;
         else if (dir == 1) nextX += speed;
@@ -225,22 +236,38 @@ class Boss extends Officer {
 
         int row = (nextY + tileSize / 2) / tileSize;
         int col = (nextX + tileSize / 2) / tileSize;
-        if (row >= 0 && row < maze.length && col >= 0 && col < maze[0].length && maze[row][col] == 0) { // Added bounds check
+        if (row >= 0 && row < maze.length && col >= 0 && col < maze[0].length && maze[row][col] == 0) {
             x = nextX;
             y = nextY;
         } else {
-            // if blocked, pick another chase direction immediately
-            this.dir = chooseDirection(maze);
+            dir = (int) (Math.random() * 4);
         }
 
         if (x % tileSize == 0 && y % tileSize == 0) {
             dir = chooseDirection(maze);
         }
+
+        if (angry) {
+            angryCooldown--;
+            if (angryCooldown <= 0) angry = false;
+
+            bulletCooldown--;
+            if (bulletCooldown <= 0) {
+                bulletCooldown = 50; // time between boss bullets
+            }
+        }
     }
+
 
     public void takeDamage() {
         health--;
+        if (health <= 2 && !angry) {
+            angry = true;
+            angryCooldown = 300; // lasts for some time
+            bulletCooldown = 0;  // start shooting immediately
+        }
     }
+
 
     public boolean isDefeated() {
         return health <= 0;
@@ -355,18 +382,14 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     private Point initialJacksonSpawn = new Point(400, 100);
     private Point initialDonutSpawn = new Point(400, 350);
 
-    // Leaderboard & dialogs
-    private JDialog leaderboardDialog;
-    private boolean leaderboardOpen = false;
 
     // ─── new controller fields ───────────────────────────────────────────────
     private Controller xboxController;
-    private Component xAxis, yAxis, pov, startButton, viewLbButton, rbButton, xButton;
+    private Component xAxis, yAxis, pov, startButton, viewLbButton, rbButton;
     private boolean lbWasDown = false;     // to detect edge-trigger
     // NEW: track previous state of Start button
     private boolean prevStartDown = false;
     private boolean prevRbDown = false;
-    private boolean prevXButtonDown = false;  // track X button
 
     boolean allMoneyCollected() {
         for (int row = 0; row < dotMap.length; row++) {
@@ -435,7 +458,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             startButton = xboxController.getComponent(Component.Identifier.Button._7);
             viewLbButton = xboxController.getComponent(Component.Identifier.Button._4);
             rbButton = xboxController.getComponent(Component.Identifier.Button._5);
-            xButton=xboxController.getComponent(Component.Identifier.Button._2); // X button
 
         } else {
             System.out.println("No gamepad found; using keyboard only.");
@@ -497,31 +519,20 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
     }
 
     private void viewLeaderboard() {
-        if (!leaderboardOpen) {
-            List<String[]> list = loadLeaderboard("leaderboard.txt");
-            StringBuilder html = new StringBuilder("<html><body style='font-family:arial;'>");
-            for (int i=0;i<list.size();i++) {
-                html.append(String.format("%d. %s — $%s<br>", i+1, list.get(i)[0], list.get(i)[1]));
-            }
-            html.append("</body></html>");
+        // Load leaderboard from file
+        List<String[]> leaderboard = loadLeaderboard("leaderboard.txt");
 
-            leaderboardDialog = new JDialog(
-                    SwingUtilities.getWindowAncestor(this),
-                    "Leaderboard",
-                    Dialog.ModalityType.MODELESS
-            );
-            leaderboardDialog.getContentPane().add(new JLabel(html.toString()));
-            leaderboardDialog.pack();
-            leaderboardDialog.setLocationRelativeTo(this);
-            leaderboardDialog.setVisible(true);
+        // Sort leaderboard based on score
+        leaderboard.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
 
-            leaderboardOpen = true;
-        } else {
-            leaderboardDialog.dispose();
-            leaderboardOpen = false;
+        StringBuilder lbText = new StringBuilder("LEADERBOARD:\n");
+        for (int i = 0; i < leaderboard.size(); i++) {
+            lbText.append((i + 1) + ". " + leaderboard.get(i)[0] + " - $" + leaderboard.get(i)[1] + "\n");
         }
-    }
 
+        // Show leaderboard
+        JOptionPane.showMessageDialog(this, lbText.toString(), "Leaderboard", JOptionPane.INFORMATION_MESSAGE);
+    }
 
     private void handleGameOver() {
         // This method will handle the blocking operations (dialogs)
@@ -850,13 +861,6 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
             }
             prevStartDown = startDown;
 
-            // Handle X button for shooting
-            boolean xDown = (xButton!=null && xButton.getPollData()==1.0f);
-            if (!prevXButtonDown && xDown && currentState==GameState.PLAYING && gunMode && ammoCounter>0) {
-                shootBullet(); ammoCounter--; if(ammoCounter==0) gunMode=false; playSound(new File("gunshot.wav"));
-            }
-            prevXButtonDown = xDown;
-
             // Handle D-pad input during character selection
             if (currentState == GameState.CHARACTER_SELECT && pov != null) {
                 float povDir = pov.getPollData();
@@ -870,6 +874,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
                     selectedCharacterIndex = (selectedCharacterIndex + 1) % characterSprites.length;
                 }
             }
+
 
             // --- NEW: map analog sticks to movement in PLAYING ---
             if (currentState == GameState.PLAYING) {

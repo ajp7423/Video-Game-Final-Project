@@ -305,6 +305,16 @@ class Boss extends Officer {
     }
 }
 
+/**
+ * Project: Lab #8 - Team Project
+ * Purpose Details: Create A Unique Pacman Style Game
+ * Course: IST 242
+ * Author: Timothy Phan, Aidan Pustay, Rushita Patel, Shaan Patel, and Krish Patel
+ * Date Developed: 04/24/2025
+ * Last Date Changed: 05/07/2025
+ * Rev:
+ */
+
 // Main Pac-Man Style game panel class
 public class PacManStyleGame extends JPanel implements ActionListener, KeyListener {
 

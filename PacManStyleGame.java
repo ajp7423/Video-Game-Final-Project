@@ -832,7 +832,7 @@ public class PacManStyleGame extends JPanel implements ActionListener, KeyListen
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        // 1) poll controller
+        // 1) Open/Close Leaderboard on The Menu
         if (xboxController != null) {
             xboxController.poll();
             boolean lbDown = (viewLbButton != null && viewLbButton.getPollData() == 1.0f);
